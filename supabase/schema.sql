@@ -11,9 +11,11 @@ create table if not exists public.a6_admin (
 );
 
 -- 2. Codes d'accès nominatifs générés par l'administrateur
+-- Sécurité : seul le hachage SHA-256 est conservé (jamais le code en clair).
+-- « hint » ne contient que les 4 derniers caractères pour identifier un code.
 create table if not exists public.a6_access_codes (
   id text primary key,
-  code text not null,
+  hint text not null default '',
   hash text not null unique,
   label text not null,
   employee_name text,
@@ -25,6 +27,8 @@ create table if not exists public.a6_access_codes (
   used_count integer not null default 0,
   last_used timestamptz
 );
+alter table public.a6_access_codes drop column if exists code;
+alter table public.a6_access_codes add column if not exists hint text not null default '';
 create index if not exists a6_access_codes_hash_idx on public.a6_access_codes (hash);
 
 -- 3. Sessions actives
@@ -45,8 +49,9 @@ create table if not exists public.a6_app_state (
 );
 
 -- 5. Sécurité : activer RLS + policies pour la clé publique (anon)
--- Les codes sont stockés hachés (SHA-256) et l'accès à l'application est
--- contrôlé par les codes ; pour une sécurité renforcée multi-équipes,
+-- Les codes sont stockés uniquement hachés (SHA-256) : la clé publique ne
+-- permet donc pas de lire un code utilisable. Le premier administrateur doit
+-- être configuré avant toute mise en production. Pour une sécurité maximale,
 -- déplacer la vérification côté serveur (Vercel Function + service_role).
 alter table public.a6_admin enable row level security;
 alter table public.a6_access_codes enable row level security;

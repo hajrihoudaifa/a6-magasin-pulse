@@ -128,7 +128,7 @@ export async function listCodes() {
   if (!isCloud()) return local.listCodes()
   const rows = await cloud.cloudListCodes()
   return rows.map(c => ({
-    id: c.id, code: c.code, label: c.label, employeeName: c.employee_name,
+    id: c.id, code: c.hint ? `••••-${c.hint}` : '••••', label: c.label, employeeName: c.employee_name,
     role: c.role, active: c.active, createdAt: c.created_at, expiresAt: c.expires_at,
     maxUses: c.max_uses, usedCount: c.used_count || 0, lastUsed: c.last_used
   }))

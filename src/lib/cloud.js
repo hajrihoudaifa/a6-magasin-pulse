@@ -116,7 +116,7 @@ export async function cloudCreateCode({ label, employeeName, role, daysValid, ma
   const now = new Date()
   const entry = {
     id: `C-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-    code,
+    hint: code.slice(-4),
     hash: await sha256(code),
     label: label?.trim() || employeeName?.trim() || 'Accès collaborateur',
     employee_name: employeeName?.trim() || null,
