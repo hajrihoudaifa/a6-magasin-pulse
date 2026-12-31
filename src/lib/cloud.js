@@ -37,9 +37,11 @@ export async function cloudRequest(path, { method = 'GET', body, prefer } = {}) 
   if (!cfg) throw new Error('Base cloud non configurée.')
   const headers = {
     apikey: cfg.anonKey,
-    Authorization: `Bearer ${cfg.anonKey}`,
     'Content-Type': 'application/json'
   }
+  // Clé anon héritée (JWT) : également transmise en Bearer.
+  // Nouvelle clé publiable (sb_publishable_...) : apikey uniquement, jamais Bearer.
+  if (cfg.anonKey.includes('.')) headers.Authorization = `Bearer ${cfg.anonKey}`
   if (prefer) headers.Prefer = prefer
   let res
   try {

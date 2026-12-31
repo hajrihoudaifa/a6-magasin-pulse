@@ -6,7 +6,7 @@ import { testCloudConnection, setCloudConfig, clearCloudConfig, getCloudConfig }
 
 export default function AccessAdmin({ ds, cloudMode, onCloudChange }) {
   const [codes, setCodes] = useState([])
-  const [sbUrl, setSbUrl] = useState(() => getCloudConfig()?.url || '')
+  const [sbUrl, setSbUrl] = useState(() => getCloudConfig()?.url || 'https://cuvpgaeufzqvjelxbsit.supabase.co')
   const [sbKey, setSbKey] = useState('')
   const [cloudBusy, setCloudBusy] = useState(false)
   const [cloudMsg, setCloudMsg] = useState('')
@@ -112,11 +112,11 @@ export default function AccessAdmin({ ds, cloudMode, onCloudChange }) {
         <ol className="cloud-steps">
           <li>Créez un projet gratuit sur <strong>supabase.com</strong> → <em>New project</em>.</li>
           <li>Ouvrez <strong>SQL Editor</strong> → collez le contenu de <code>supabase/schema.sql</code> → <em>Run</em>.</li>
-          <li>Copiez <strong>Project URL</strong> et <strong>anon public key</strong> (Settings → API) ci-dessous, puis cliquez sur <em>Connecter</em>.</li>
+          <li>Copiez <strong>Project URL</strong> et <strong>Publishable key / anon public key</strong> (Settings → API) ci-dessous, puis cliquez sur <em>Connecter</em>.</li>
         </ol>
         <div className="cloud-fields">
-          <label className="field"><span>Project URL</span><input value={sbUrl} onChange={e => setSbUrl(e.target.value)} placeholder="https://xxxxxxxx.supabase.co" /></label>
-          <label className="field"><span>Clé publique (anon key)</span><input type="password" value={sbKey} onChange={e => setSbKey(e.target.value)} placeholder="eyJhbGciOi..." autoComplete="off" /></label>
+          <label className="field"><span>Project URL</span><input value={sbUrl} onChange={e => setSbUrl(e.target.value)} placeholder="https://cuvpgaeufzqvjelxbsit.supabase.co" /></label>
+          <label className="field"><span>Clé publique (publishable / anon key)</span><input type="password" value={sbKey} onChange={e => setSbKey(e.target.value)} placeholder="sb_publishable_... ou eyJhbGciOi..." autoComplete="off" /></label>
           <div className="cloud-btns">
             <button className="btn primary" disabled={cloudBusy} onClick={connectCloud}><Database size={15} /> {cloudBusy ? 'Test…' : 'Connecter'}</button>
             {cloudMode && <button className="btn ghost" onClick={disconnectCloud}>Désactiver</button>}
