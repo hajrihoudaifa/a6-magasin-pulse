@@ -1,0 +1,25 @@
+# Dependencies & build output
+node_modules/
+dist/
+.vite/
+
+# Local environment & secrets
+.env
+.env.local
+.env.*.local
+*.pem
+
+# WorkBuddy internal artifacts
+.workbuddy/
+.workbuddy-ai/
+.wbapp_*.genie
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Temporary screenshots
+preview*.png
+_*.png
