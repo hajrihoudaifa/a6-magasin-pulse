@@ -77,12 +77,12 @@ export function AreaChart({ data, height = 220, color = V, label = '' }) {
 
 export function RadarChart({ axes, size = 230, lang = 'ar' }) {
   const keys = [
-    ['volume', 'الحجم', 'Volume'],
-    ['consistency', 'الانتظام', 'Régularité'],
-    ['versatility', 'التنوع', 'Polyvalence'],
-    ['urgency', 'الاستعجال', 'Urgence'],
-    ['endurance', 'التحمّل', 'Endurance']
-  ].map(k => [k[0], lang === 'fr' ? k[2] : k[1]])
+    ['volume', 'Volume'],
+    ['consistency', 'Régularité'],
+    ['versatility', 'Polyvalence'],
+    ['urgency', 'Urgence'],
+    ['endurance', 'Endurance']
+  ]
   const cx = size / 2, cy = size / 2, R = size * 0.34
   const pt = (i, v) => {
     const ang = -Math.PI / 2 + i * (2 * Math.PI / 5)
@@ -124,8 +124,8 @@ export function LorenzChart({ points, gini, lang = 'ar' }) {
       <line x1={pad} y1={H - pad} x2={W - pad} y2={pad} stroke={MUTED} strokeDasharray="4 4" strokeOpacity="0.6" />
       <path d={`M${x(0)},${y(0)} L${x(1)},${y(1)} L${x(1)},${y(0)} Z`} fill={V2} fillOpacity="0.06" />
       <path d={d} fill="none" stroke={V} strokeWidth="2.6" strokeLinecap="round" />
-      <text x={W / 2} y={H - 6} textAnchor="middle" fill={MUTED} fontSize="9">{lang === 'fr' ? '% Effectif' : '% العمالة'}</text>
-      <text x="10" y={H / 2} textAnchor="middle" fill={MUTED} fontSize="9" transform={`rotate(-90 10 ${H / 2})`}>{lang === 'fr' ? '% Heures' : '% الساعات'}</text>
+      <text x={W / 2} y={H - 6} textAnchor="middle" fill={MUTED} fontSize="9">{'% Effectif'}</text>
+      <text x="10" y={H / 2} textAnchor="middle" fill={MUTED} fontSize="9" transform={`rotate(-90 10 ${H / 2})`}>{'% Heures'}</text>
       <text x={W - pad - 6} y={pad + 16} textAnchor="end" fill={V3} fontSize="11" fontWeight="700">G = {gini.toFixed(3)}</text>
     </svg>
   )
@@ -152,7 +152,7 @@ export function ForecastChart({ history, points, height = 210, lang = 'ar' }) {
       <polygon points={band} fill={V3} fillOpacity="0.16" />
       <path d={hist} fill="none" stroke={V} strokeWidth="2.2" />
       <path d={fc} fill="none" stroke={V3} strokeWidth="2.4" strokeDasharray="6 4" />
-      <text x={x(split) + 6} y={pad.t + 12} fill={V3} fontSize="10" fontWeight="600">{lang === 'fr' ? 'Prévision →' : '← توقع'}</text>
+      <text x={x(split) + 6} y={pad.t + 12} fill={V3} fontSize="10" fontWeight="600">{'Prévision →'}</text>
       {[0, Math.floor(all.length / 3), Math.floor(2 * all.length / 3), all.length - 1].map(i => (
         <text key={i} x={x(i)} y={H - 6} textAnchor={i === 0 ? 'start' : i === all.length - 1 ? 'end' : 'middle'} fill={MUTED} fontSize="9">{all[i].date.slice(5)}</text>
       ))}
@@ -161,27 +161,7 @@ export function ForecastChart({ history, points, height = 210, lang = 'ar' }) {
 }
 
 export function Heatmap({ grid, lang = 'ar' }) {
-  const days = lang === 'fr' ? ['D', 'L', 'M', 'M', 'J', 'V', 'S'] : ['أحد', 'إثن', 'ثلا', 'أرب', 'خمي', 'جمع', 'سبت']
-  const max = Math.max(...grid.flat(), 1)
-  return (
-    <div className="heatmap">
-      <div className="heatmap-grid" style={{ gridTemplateColumns: '34px repeat(24, 1fr)' }}>
-        <div />
-        {Array.from({ length: 24 }, (_, h) => <div key={h} className="hm-hour" style={{ fontSize: '8px' }}>{h % 3 === 0 ? String(h).padStart(2, '0') : ''}</div>)}
-        {grid.map((row, d) => (
-          <React.Fragment key={d}>
-            <div className="hm-day">{days[d]}</div>
-            {row.map((v, h) => {
-              const t = v / max
-              return <div key={h} className="hm-cell" title={`${days[d]} ${String(h).padStart(2, '0')}:00 · ${v}`}
-                style={{ background: v ? `color-mix(in srgb, var(--teal) ${Math.round(18 + t * 82)}%, transparent)` : 'var(--grid)', opacity: v ? 0.55 + t * 0.45 : 0.5 }} />
-            })}
-          </React.Fragment>
-        ))}
-      </div>
-    </div>
-  )
-}
+  const days = ['D', 'L', 'M', 'M', 'J', 'V', 'S']}
 
 export function BarList({ items, max, suffix = ' h', onClick, color = V }) {
   const m = max || Math.max(...items.map(i => i.value), 1)

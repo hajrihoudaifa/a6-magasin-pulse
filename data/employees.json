@@ -24,14 +24,6 @@
     "site": "A6- Magasin"
   },
   {
-    "id": 4,
-    "name": "JAAFARI Othmane",
-    "inRoster": true,
-    "rosterOrder": 4,
-    "manager": "M. Ahmed RADI",
-    "site": "A6- Magasin"
-  },
-  {
     "id": 5,
     "name": "AIT HSSAINE Mohamed",
     "inRoster": true,
@@ -96,14 +88,6 @@
     "site": "A6- Magasin"
   },
   {
-    "id": 14,
-    "name": "MEHDI LAFRIKH",
-    "inRoster": true,
-    "rosterOrder": 14,
-    "manager": "M. Ahmed RADI",
-    "site": "A6- Magasin"
-  },
-  {
     "id": 15,
     "name": "MOHAMMED ALJA",
     "inRoster": true,
@@ -116,14 +100,6 @@
     "name": "EL MEHDI LAASEL",
     "inRoster": true,
     "rosterOrder": 16,
-    "manager": "M. Ahmed RADI",
-    "site": "A6- Magasin"
-  },
-  {
-    "id": 17,
-    "name": "Omar Ourazzouq",
-    "inRoster": true,
-    "rosterOrder": 17,
     "manager": "M. Ahmed RADI",
     "site": "A6- Magasin"
   },
@@ -160,42 +136,10 @@
     "site": "A6- Magasin"
   },
   {
-    "id": 25,
-    "name": "EL ALAMI Abdelghafour",
-    "inRoster": true,
-    "rosterOrder": 25,
-    "manager": "M. Ahmed RADI",
-    "site": "A6- Magasin"
-  },
-  {
     "id": 26,
     "name": "MAGANI Nabil",
     "inRoster": true,
     "rosterOrder": 26,
-    "manager": "M. Ahmed RADI",
-    "site": "A6- Magasin"
-  },
-  {
-    "id": 27,
-    "name": "FADIL ABDELAZIZ",
-    "inRoster": true,
-    "rosterOrder": 27,
-    "manager": "M. Ahmed RADI",
-    "site": "A6- Magasin"
-  },
-  {
-    "id": 28,
-    "name": "ANAS BOUSSERHANE",
-    "inRoster": true,
-    "rosterOrder": 28,
-    "manager": "M. Ahmed RADI",
-    "site": "A6- Magasin"
-  },
-  {
-    "id": 29,
-    "name": "YASSINE ERTIL",
-    "inRoster": true,
-    "rosterOrder": 29,
     "manager": "M. Ahmed RADI",
     "site": "A6- Magasin"
   },
@@ -216,22 +160,6 @@
     "site": "A6- Magasin"
   },
   {
-    "id": 32,
-    "name": "khalil fikri",
-    "inRoster": true,
-    "rosterOrder": 32,
-    "manager": "M. Ahmed RADI",
-    "site": "A6- Magasin"
-  },
-  {
-    "id": 33,
-    "name": "RACHIDI TARIK",
-    "inRoster": true,
-    "rosterOrder": 33,
-    "manager": "M. Ahmed RADI",
-    "site": "A6- Magasin"
-  },
-  {
     "id": 34,
     "name": "MOHAMED TAIB",
     "inRoster": true,
@@ -241,7 +169,7 @@
   },
   {
     "id": 100,
-    "name": "ABDELALIM HABIB ALLAH MALIK",
+    "name": "2026-02-01 00:00:00",
     "inRoster": false,
     "rosterOrder": null,
     "manager": "M. Ahmed RADI",
@@ -249,7 +177,7 @@
   },
   {
     "id": 101,
-    "name": "ANAS ABOUFATH",
+    "name": "2026-03-01 00:00:00",
     "inRoster": false,
     "rosterOrder": null,
     "manager": "M. Ahmed RADI",
@@ -257,7 +185,7 @@
   },
   {
     "id": 102,
-    "name": "AYMAN EL GHAZI",
+    "name": "2026-04-01 00:00:00",
     "inRoster": false,
     "rosterOrder": null,
     "manager": "M. Ahmed RADI",
@@ -265,7 +193,7 @@
   },
   {
     "id": 103,
-    "name": "HAMZA JADIR",
+    "name": "2026-05-01 00:00:00",
     "inRoster": false,
     "rosterOrder": null,
     "manager": "M. Ahmed RADI",
@@ -273,7 +201,7 @@
   },
   {
     "id": 104,
-    "name": "JAMAL MAROUAZI",
+    "name": "2026-06-01 00:00:00",
     "inRoster": false,
     "rosterOrder": null,
     "manager": "M. Ahmed RADI",
@@ -281,7 +209,7 @@
   },
   {
     "id": 105,
-    "name": "KHALFAOUI Kamal",
+    "name": "2026-07-01 00:00:00",
     "inRoster": false,
     "rosterOrder": null,
     "manager": "M. Ahmed RADI",
@@ -289,7 +217,7 @@
   },
   {
     "id": 106,
-    "name": "MADILI Hicham",
+    "name": "2026-08-01 00:00:00",
     "inRoster": false,
     "rosterOrder": null,
     "manager": "M. Ahmed RADI",
@@ -297,7 +225,7 @@
   },
   {
     "id": 107,
-    "name": "MEHDI KHAIF",
+    "name": "2026-09-01 00:00:00",
     "inRoster": false,
     "rosterOrder": null,
     "manager": "M. Ahmed RADI",
@@ -305,7 +233,7 @@
   },
   {
     "id": 108,
-    "name": "SOUFIANE AZZA",
+    "name": "2026-10-01 00:00:00",
     "inRoster": false,
     "rosterOrder": null,
     "manager": "M. Ahmed RADI",
@@ -313,7 +241,7 @@
   },
   {
     "id": 109,
-    "name": "SOUFIANE ILA",
+    "name": "2026-11-01 00:00:00",
     "inRoster": false,
     "rosterOrder": null,
     "manager": "M. Ahmed RADI",
@@ -321,7 +249,215 @@
   },
   {
     "id": 110,
+    "name": "2026-12-01 00:00:00",
+    "inRoster": false,
+    "rosterOrder": null,
+    "manager": "M. Ahmed RADI",
+    "site": "A6- Magasin"
+  },
+  {
+    "id": 111,
+    "name": "2027-02-01 00:00:00",
+    "inRoster": false,
+    "rosterOrder": null,
+    "manager": "M. Ahmed RADI",
+    "site": "A6- Magasin"
+  },
+  {
+    "id": 112,
+    "name": "2027-03-01 00:00:00",
+    "inRoster": false,
+    "rosterOrder": null,
+    "manager": "M. Ahmed RADI",
+    "site": "A6- Magasin"
+  },
+  {
+    "id": 113,
+    "name": "2027-04-01 00:00:00",
+    "inRoster": false,
+    "rosterOrder": null,
+    "manager": "M. Ahmed RADI",
+    "site": "A6- Magasin"
+  },
+  {
+    "id": 114,
+    "name": "2027-05-01 00:00:00",
+    "inRoster": false,
+    "rosterOrder": null,
+    "manager": "M. Ahmed RADI",
+    "site": "A6- Magasin"
+  },
+  {
+    "id": 115,
+    "name": "2027-06-01 00:00:00",
+    "inRoster": false,
+    "rosterOrder": null,
+    "manager": "M. Ahmed RADI",
+    "site": "A6- Magasin"
+  },
+  {
+    "id": 116,
+    "name": "2027-07-01 00:00:00",
+    "inRoster": false,
+    "rosterOrder": null,
+    "manager": "M. Ahmed RADI",
+    "site": "A6- Magasin"
+  },
+  {
+    "id": 117,
+    "name": "2027-08-01 00:00:00",
+    "inRoster": false,
+    "rosterOrder": null,
+    "manager": "M. Ahmed RADI",
+    "site": "A6- Magasin"
+  },
+  {
+    "id": 118,
+    "name": "2027-09-01 00:00:00",
+    "inRoster": false,
+    "rosterOrder": null,
+    "manager": "M. Ahmed RADI",
+    "site": "A6- Magasin"
+  },
+  {
+    "id": 119,
+    "name": "2027-10-01 00:00:00",
+    "inRoster": false,
+    "rosterOrder": null,
+    "manager": "M. Ahmed RADI",
+    "site": "A6- Magasin"
+  },
+  {
+    "id": 120,
+    "name": "2027-11-01 00:00:00",
+    "inRoster": false,
+    "rosterOrder": null,
+    "manager": "M. Ahmed RADI",
+    "site": "A6- Magasin"
+  },
+  {
+    "id": 121,
+    "name": "2027-12-01 00:00:00",
+    "inRoster": false,
+    "rosterOrder": null,
+    "manager": "M. Ahmed RADI",
+    "site": "A6- Magasin"
+  },
+  {
+    "id": 122,
+    "name": "ABDELALIM HABIB ALLAH MALIK",
+    "inRoster": false,
+    "rosterOrder": null,
+    "manager": "M. Ahmed RADI",
+    "site": "A6- Magasin"
+  },
+  {
+    "id": 123,
+    "name": "ANAS ABOUFATH",
+    "inRoster": false,
+    "rosterOrder": null,
+    "manager": "M. Ahmed RADI",
+    "site": "A6- Magasin"
+  },
+  {
+    "id": 124,
+    "name": "ANAS BOUSSERHANE",
+    "inRoster": false,
+    "rosterOrder": null,
+    "manager": "M. Ahmed RADI",
+    "site": "A6- Magasin"
+  },
+  {
+    "id": 125,
+    "name": "AYMAN EL GHAZI",
+    "inRoster": false,
+    "rosterOrder": null,
+    "manager": "M. Ahmed RADI",
+    "site": "A6- Magasin"
+  },
+  {
+    "id": 126,
+    "name": "FADIL ABDELAZIZ",
+    "inRoster": false,
+    "rosterOrder": null,
+    "manager": "M. Ahmed RADI",
+    "site": "A6- Magasin"
+  },
+  {
+    "id": 127,
+    "name": "HAMZA JADIR",
+    "inRoster": false,
+    "rosterOrder": null,
+    "manager": "M. Ahmed RADI",
+    "site": "A6- Magasin"
+  },
+  {
+    "id": 128,
+    "name": "JAAFARI Othmane",
+    "inRoster": false,
+    "rosterOrder": null,
+    "manager": "M. Ahmed RADI",
+    "site": "A6- Magasin"
+  },
+  {
+    "id": 129,
+    "name": "MEHDI KHAIF",
+    "inRoster": false,
+    "rosterOrder": null,
+    "manager": "M. Ahmed RADI",
+    "site": "A6- Magasin"
+  },
+  {
+    "id": 130,
+    "name": "MEHDI LAFRIKH",
+    "inRoster": false,
+    "rosterOrder": null,
+    "manager": "M. Ahmed RADI",
+    "site": "A6- Magasin"
+  },
+  {
+    "id": 131,
+    "name": "Omar Ourazzouq",
+    "inRoster": false,
+    "rosterOrder": null,
+    "manager": "M. Ahmed RADI",
+    "site": "A6- Magasin"
+  },
+  {
+    "id": 132,
+    "name": "RACHIDI TARIK",
+    "inRoster": false,
+    "rosterOrder": null,
+    "manager": "M. Ahmed RADI",
+    "site": "A6- Magasin"
+  },
+  {
+    "id": 133,
+    "name": "SOUFIANE ILA",
+    "inRoster": false,
+    "rosterOrder": null,
+    "manager": "M. Ahmed RADI",
+    "site": "A6- Magasin"
+  },
+  {
+    "id": 134,
+    "name": "YASSINE ERTIL",
+    "inRoster": false,
+    "rosterOrder": null,
+    "manager": "M. Ahmed RADI",
+    "site": "A6- Magasin"
+  },
+  {
+    "id": 135,
     "name": "YASSINE TAKATART",
+    "inRoster": false,
+    "rosterOrder": null,
+    "manager": "M. Ahmed RADI",
+    "site": "A6- Magasin"
+  },
+  {
+    "id": 136,
+    "name": "khalil fikri",
     "inRoster": false,
     "rosterOrder": null,
     "manager": "M. Ahmed RADI",

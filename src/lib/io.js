@@ -87,6 +87,128 @@ export function exportCSV(rows, filename) {
   download(new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' }), filename)
 }
 
+// ---- Export conforme au classeur A6-Magasin (2).xlsx ----
+
+function dateSerial(iso) {
+  if (!iso) return null
+  const [y, m, d] = iso.split('-').map(Number)
+  return Math.round((Date.UTC(y, m - 1, d) - EPOCH) / 86400000)
+}
+
+function timeSerial(hhmm) {
+  if (!hhmm || !hhmm.includes(':')) return null
+  const [h, m] = hhmm.split(':').map(Number)
+  if (Number.isNaN(h) || Number.isNaN(m)) return null
+  return (h * 60 + m) / 1440
+}
+
+/** Feuille « Heures-Supp » identique au modèle entreprise (formules incluses) */
+export function appendOvertimeSheet(wb, rows, sheetName) {
+  const ws = {}
+  const headers = ['Statut', 'Année', 'Mois', 'Jours', 'Date', 'Nom collaborateur', 'Motif', 'Nature du travail', 'Du', 'A', 'Durée']
+  headers.forEach((h, i) => { ws[XLSX.utils.encode_cell({ r: 0, c: i })] = { t: 's', v: h } })
+  rows.forEach((r, idx) => {
+    const row = idx + 1
+    const n = row + 1
+    const ds = dateSerial(r.date)
+    const set = (c, v, z) => {
+      if (v == null || v === '') return
+      const cell = { v }
+      if (typeof v === 'string') cell.t = 's'
+      else cell.t = 'n'
+      if (z) cell.z = z
+      ws[XLSX.utils.encode_cell({ r: row, c })] = cell
+    }
+    set(0, r.statut || 'Confirmées')
+    ws[XLSX.utils.encode_cell({ r: row, c: 1 })] = { t: 'n', f: `TEXT(E${n},"YYYY")` }
+    ws[XLSX.utils.encode_cell({ r: row, c: 2 })] = { t: 'n', f: `TEXT(E${n},"MMMM")` }
+    ws[XLSX.utils.encode_cell({ r: row, c: 3 })] = { t: 'n', f: `TEXT(E${n},"DDDD")`, z: 'd/m' }
+    set(4, ds, 'd/m')
+    set(5, r.employeeName)
+    set(6, r.motif)
+    set(7, r.nature)
+    set(8, timeSerial(r.du), 'h:mm')
+    set(9, timeSerial(r.a), 'h:mm')
+    ws[XLSX.utils.encode_cell({ r: row, c: 10 })] = { t: 'n', f: `J${n}-I${n}`, z: 'h:mm' }
+  })
+  ws['!ref'] = `A1:K${Math.max(1, rows.length + 1)}`
+  ws['!cols'] = [{ wch: 12 }, { wch: 8 }, { wch: 12 }, { wch: 11 }, { wch: 10 }, { wch: 26 }, { wch: 44 }, { wch: 34 }, { wch: 8 }, { wch: 8 }, { wch: 9 }]
+  XLSX.utils.book_append_sheet(wb, ws, sheetName)
+  return ws
+}
+
+/** Feuille « Suivi-Présence Personnel » identique au modèle entreprise */
+export function appendAttendanceSheet(wb, rows, sheetName, label = '(du 23/12/2026 au 22/01/2027)') {
+  const ws = {}
+  const set = (r, c, v, z) => {
+    if (v == null || v === '') return
+    ws[XLSX.utils.encode_cell({ r, c })] = typeof v === 'string' ? { t: 's', v } : { t: 'n', v, z }
+  }
+  set(0, 0, 'Responsable : M. Ahmed RADI')
+  set(1, 0, 'Suivi- Présence Personnel')
+  set(1, 11, 'A6- Magasin')
+  const start = rows.find(r => r.cycleStart)?.cycleStart
+  set(3, 0, start ? dateSerial(start) : null, 'd/m')
+  set(3, 5, `    ${label}`)
+  set(4, 0, 'Nom & Prénom')
+  set(4, 1, 'Absence non payée'); set(4, 5, 'Congé'); set(4, 7, 'Déplacement'); set(4, 11, 'Motif')
+  set(5, 1, 'Jours'); set(5, 3, 'Heures'); set(5, 7, 'Jours'); set(5, 9, 'Heures')
+  ;['du', 'au'].forEach((t, i) => {
+    ;[1, 3, 5, 7, 9].forEach(c => set(6, c + i, t))
+  })
+  rows.forEach((r, idx) => {
+    const row = idx + 7
+    set(row, 0, r.employeeName)
+    ;[r.unpaidAbsenceFrom, r.unpaidAbsenceTo, r.unpaidTimeFrom, r.unpaidTimeTo,
+      r.leaveFrom, r.leaveTo, r.tripFrom, r.tripTo, r.tripTimeFrom, r.tripTimeTo].forEach((v, i) => {
+      if (!v) return
+      const isTime = i === 2 || i === 3 || i === 8 || i === 9
+      set(row, 1 + i, isTime ? timeSerial(v) : dateSerial(v), isTime ? 'h:mm' : 'd/m')
+    })
+    set(row, 11, r.motif)
+  })
+  ws['!ref'] = `A1:L${Math.max(7, rows.length + 7)}`
+  ws['!cols'] = [{ wch: 26 }, { wch: 10 }, { wch: 10 }, { wch: 10 }, { wch: 10 }, { wch: 10 }, { wch: 10 }, { wch: 10 }, { wch: 10 }, { wch: 10 }, { wch: 10 }, { wch: 40 }]
+  XLSX.utils.book_append_sheet(wb, ws, sheetName)
+  return ws
+}
+
+/** Classeur complet au format exact du fichier source, prêt à être transféré dans Google Sheets */
+export function exportCompanyWorkbook(state) {
+  const wb = XLSX.utils.book_new()
+  const roster = state.employees.filter(e => e.inRoster)
+    .sort((a, b) => (a.rosterOrder || 999) - (b.rosterOrder || 999))
+    .map(e => ({ Effectif: e.rosterOrder, 'Nom & Prénom': e.name }))
+  const wsEff = XLSX.utils.json_to_sheet([{ '²': 'A6- Magasin' }, { 'Nom & Prénom': 'Nom & Prénom' }, ...roster], { skipHeader: true })
+  wsEff['!cols'] = [{ wch: 10 }, { wch: 30 }]
+  XLSX.utils.book_append_sheet(wb, wsEff, 'Effectif')
+
+  // Année de paie : cycle 23 → 22 (fin de cycle en décembre de l'année N ⇒ feuille N)
+  const payrollYear = row => {
+    const iso = row.date || row.unpaidAbsenceFrom || row.leaveFrom || row.tripFrom
+    if (!iso) return String(row.year || '2026')
+    const [y, m, d] = iso.split('-').map(Number)
+    return String(new Date(y, m - 1, d + (d >= 23 ? 31 : 0)).getFullYear())
+  }
+
+  const byYear = year => state.attendance.filter(r => payrollYear(r) === year)
+  appendAttendanceSheet(wb, byYear('2026'), '2026', '(du 23/12/2025 au 22/01/2026)')
+  appendAttendanceSheet(wb, byYear('2027'), '2027', '(du 23/12/2026 au 22/01/2027)')
+
+  const otByYear = year => state.overtime.filter(r => payrollYear(r) === year)
+    .sort((a, b) => (a.date || '').localeCompare(b.date || ''))
+  appendOvertimeSheet(wb, otByYear('2026'), ' Heures-Supp De 01 A 12 2026')
+  appendOvertimeSheet(wb, otByYear('2027'), ' Heures-Supp De 01 A 12 2027')
+  XLSX.writeFile(wb, `A6-Magasin-Classeur-${new Date().toISOString().slice(0, 10)}.xlsx`)
+}
+
+/** Export d'une sélection de lignes d'heures supplémentaires au format entreprise */
+export function exportOvertimeRows(rows, filename = 'Heures-Supp-A6.xlsx') {
+  const wb = XLSX.utils.book_new()
+  appendOvertimeSheet(wb, rows, 'Heures-Supp A6')
+  XLSX.writeFile(wb, filename)
+}
+
 /** Import new overtime rows from an Excel/CSV file matching the source schema */
 export async function importOvertimeFile(file) {
   const buf = await file.arrayBuffer()

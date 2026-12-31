@@ -1,16 +1,16 @@
 import React from 'react'
 
-export const t = (lang, ar, fr) => lang === 'fr' ? fr : ar
+export const t = (_lang, _ar, fr) => fr
 
 export function Card({ children, className = '', ...rest }) {
   return <div className={`card ${className}`} {...rest}>{children}</div>
 }
 
-export function SectionTitle({ ar, fr, lang, hint, right }) {
+export function SectionTitle({ fr, hint, right }) {
   return (
     <div className="section-title">
       <div>
-        <h2>{t(lang, ar, fr)}</h2>
+        <h2>{fr}</h2>
         {hint && <p>{hint}</p>}
       </div>
       {right}

@@ -3,7 +3,7 @@
   "private": true,
   "version": "1.0.0",
   "type": "module",
-  "description": "A6 Magasin — منصة ذكاء فرق العمل وال工时 intelligence",
+  "description": "Espace Équipements — A6 Magasin : suivi RH, saisie assistée des heures supplémentaires, fiches imprimables N&B et exports Excel",
   "scripts": {
     "dev": "vite --host 127.0.0.1",
     "build": "vite build",

@@ -1,9 +1,7 @@
 // A6 Magasin Pulse — Core Analytics Engine
 // All metrics derive from the real rows of A6-Magasin (2).xlsx
 
-export const MONTHS_FR = ['January','February','March','April','May','June','July','August','September','October','November','December']
-export const MONTHS_AR = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر']
-export const DAYS_AR = ['الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت']
+export const MONTHS_FR = ['Janvier','Février','Mars','Avril','Mai','Juin','Juillet','Août','Septembre','Octobre','Novembre','Décembre']
 export const DAYS_FR = ['Dimanche','Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi']
 
 export function toMin(hhmm) {
@@ -159,11 +157,9 @@ function detectAnomalies(otRows, atRows, employees) {
   otRows.filter(r => r.hoursRaw != null && r.hoursRaw < 0).forEach(r => {
     list.push({
       id: `overnight-${r.uid}`, type: 'overnight', severity: 'high',
-      titleAr: 'ساعة إضافية عبر منتصف الليل بصيغة خاطئة',
       titleFr: 'Dépassement nuit — formule négative',
-      detail: `${r.employeeName} · ${r.date} · ${r.du} → ${r.a} (النتيجة الأصلية ${fmtHours(r.hoursRaw, 2)} س، المُصحَّحة ${fmtHours(r.hours, 2)} س)`,
-      ref: `${r.sourceSheet} · سطر ${r.sourceRow}`,
-      fixAr: 'اعتماد التصحيح +24 ساعة', fixFr: 'Valider +24h',
+      detail: `${r.employeeName} · ${r.date} · ${r.du} → ${r.a} (résultat brut ${fmtHours(r.hoursRaw, 2)} h, corrigé ${fmtHours(r.hours, 2)} h)`,
+      ref: `${r.sourceSheet} · ligne ${r.sourceRow}`,
       rowUid: r.uid
     })
   })
@@ -172,11 +168,9 @@ function detectAnomalies(otRows, atRows, employees) {
   atRows.filter(r => r.inverted).forEach(r => {
     list.push({
       id: `inverted-${r.uid}`, type: 'inverted', severity: 'high',
-      titleAr: 'تاريخ معكوس أو خاطئ في التسجيل',
       titleFr: 'Dates inversées ou erronées',
       detail: `${r.employeeName} · ${r.year} · ${r.from || '?'} → ${r.to || '?'} · ${r.motif || ''}`,
-      ref: `${r.year} · سطر ${r.sourceRow}`,
-      fixAr: 'إغلاق بعد المراجعة', fixFr: 'Clôturer après revue',
+      ref: `${r.year} · ligne ${r.sourceRow}`,
       rowUid: r.uid
     })
   })
@@ -189,11 +183,9 @@ function detectAnomalies(otRows, atRows, employees) {
       const first = seen.get(k)
       list.push({
         id: `dup-${r.uid}`, type: 'duplicate', severity: 'medium',
-        titleAr: 'تسجيل مكرر تطابقاً تاماً',
         titleFr: 'Saisie en double exacte',
-        detail: `${r.employeeName} · ${r.date} · ${r.du}–${r.a} · ${r.nature || ''} (يطابق سطر ${first.sourceRow})`,
-        ref: `${r.sourceSheet} · سطر ${r.sourceRow}`,
-        fixAr: 'استبعاد التكرار', fixFr: 'Exclure le doublon',
+        detail: `${r.employeeName} · ${r.date} · ${r.du}–${r.a} · ${r.nature || ''} (identique à la ligne ${first.sourceRow})`,
+        ref: `${r.sourceSheet} · ligne ${r.sourceRow}`,
         rowUid: r.uid
       })
     } else seen.set(k, r)
@@ -203,11 +195,9 @@ function detectAnomalies(otRows, atRows, employees) {
   otRows.filter(r => r.flag).forEach(r => {
     list.push({
       id: `flag-${r.uid}`, type: 'flag', severity: 'medium',
-      titleAr: `ملاحظة مراجعة: ${r.flag}`,
       titleFr: `Annotation : ${r.flag}`,
-      detail: `${r.employeeName} · ${r.date} · ${fmtHours(r.hours)} س · ${r.nature || ''}`,
-      ref: `${r.sourceSheet} · سطر ${r.sourceRow}`,
-      fixAr: 'تمت المراجعة', fixFr: 'Révisé',
+      detail: `${r.employeeName} · ${r.date} · ${fmtHours(r.hours)} h · ${r.nature || ''}`,
+      ref: `${r.sourceSheet} · ligne ${r.sourceRow}`,
       rowUid: r.uid
     })
   })
@@ -216,11 +206,9 @@ function detectAnomalies(otRows, atRows, employees) {
   otRows.filter(r => !r.statut && r.validHours).forEach(r => {
     list.push({
       id: `statut-${r.uid}`, type: 'statut', severity: 'low',
-      titleAr: 'ساعة إضافية بلا حالة اعتماد (Statut)',
       titleFr: 'Heure supplémentaire sans statut',
-      detail: `${r.employeeName} · ${r.date} · ${fmtHours(r.hours)} س`,
-      ref: `${r.sourceSheet} · سطر ${r.sourceRow}`,
-      fixAr: 'اعتماد Confirmées', fixFr: 'Confirmer',
+      detail: `${r.employeeName} · ${r.date} · ${fmtHours(r.hours)} h`,
+      ref: `${r.sourceSheet} · ligne ${r.sourceRow}`,
       rowUid: r.uid
     })
   })
@@ -229,11 +217,9 @@ function detectAnomalies(otRows, atRows, employees) {
   otRows.filter(r => r.du == null || r.a == null).forEach(r => {
     list.push({
       id: `missing-${r.uid}`, type: 'missing', severity: 'medium',
-      titleAr: 'ساعة إضافية مسجّلة دون توقيت',
       titleFr: 'Heure supplémentaire sans horaires',
       detail: `${r.employeeName} · ${r.date} · ${r.nature || ''}`,
-      ref: `${r.sourceSheet} · سطر ${r.sourceRow}`,
-      fixAr: 'إغلاق بعد المراجعة', fixFr: 'Clôturer',
+      ref: `${r.sourceSheet} · ligne ${r.sourceRow}`,
       rowUid: r.uid
     })
   })
@@ -244,11 +230,9 @@ function detectAnomalies(otRows, atRows, employees) {
     const count = otRows.filter(r => r.employeeName === n).length + atRows.filter(r => r.employeeName === n).length
     list.push({
       id: `roster-${n}`, type: 'roster', severity: 'medium',
-      titleAr: 'عامل غير مدرج في لائحة Effectif',
       titleFr: 'Collaborateur absent de l’Effectif',
-      detail: `${n} · ${count} تسجيل في الجداول`,
+      detail: `${n} · ${count} saisies`,
       ref: 'Effectif',
-      fixAr: 'إضافته إلى اللائحة', fixFr: 'Ajouter à l’Effectif',
       employeeName: n
     })
   })
@@ -258,11 +242,9 @@ function detectAnomalies(otRows, atRows, employees) {
   if (badLabel) {
     list.push({
       id: 'label-2027', type: 'label', severity: 'low',
-      titleAr: 'خطأ في تسمية دورة 2027 (23/12/2027 بدل 2026)',
       titleFr: 'Erreur de libellé de période 2027',
       detail: badLabel.cycleLabel.trim(),
       ref: '2027 · Heures-Supp 2027',
-      fixAr: 'تصحيح التسمية', fixFr: 'Corriger',
       global: true
     })
   }
@@ -279,21 +261,21 @@ function makeDna(stats, maxVals) {
   const axes = { volume, consistency, versatility, urgency, endurance }
   const score = Math.round(volume * 0.3 + consistency * 0.25 + versatility * 0.15 + urgency * 0.15 + endurance * 0.15)
 
-  let archetype, archetypeAr, archetypeFr, badgeColor
+  let archetype, archetypeFr, badgeColor
   if (volume >= 70 && consistency >= 65) {
-    archetype = 'backbone'; archetypeAr = 'العمود الفقري'; archetypeFr = 'Colonne vertébrale'; badgeColor = 'teal'
+    archetype = 'backbone'; archetypeFr = 'Colonne vertébrale'; badgeColor = 'teal'
   } else if (urgency >= 65 && volume >= 35) {
-    archetype = 'clutch'; archetypeAr = 'منقذ الأزمات'; archetypeFr = 'Pompière des urgences'; badgeColor = 'amber'
+    archetype = 'clutch'; archetypeFr = 'Pompière des urgences'; badgeColor = 'amber'
   } else if (endurance >= 65) {
-    archetype = 'night'; archetypeAr = 'صائد الساعات المتأخرة'; archetypeFr = 'Noctambule'; badgeColor = 'violet'
+    archetype = 'night'; archetypeFr = 'Noctambule'; badgeColor = 'violet'
   } else if (versatility >= 60) {
-    archetype = 'multi'; archetypeAr = 'متعدد المهام'; archetypeFr = 'Polyvalent'; badgeColor = 'blue'
+    archetype = 'multi'; archetypeFr = 'Polyvalent'; badgeColor = 'blue'
   } else if (volume < 25) {
-    archetype = 'reserve'; archetypeAr = 'طاقة احتياطية'; archetypeFr = 'Réserve dormant'; badgeColor = 'slate'
+    archetype = 'reserve'; archetypeFr = 'Réserve dormant'; badgeColor = 'slate'
   } else {
-    archetype = 'steady'; archetypeAr = 'وتيرة ثابتة'; archetypeFr = 'Régulier'; badgeColor = 'green'
+    archetype = 'steady'; archetypeFr = 'Régulier'; badgeColor = 'green'
   }
-  return { axes, score, archetype, archetypeAr, archetypeFr, badgeColor }
+  return { axes, score, archetype, archetypeFr, badgeColor }
 }
 
 export function computeDataset(state) {
