@@ -55,6 +55,12 @@ export async function cloudRequest(path, { method = 'GET', body, prefer } = {}) 
   }
   if (!res.ok) {
     const text = await res.text().catch(() => '')
+    if (res.status === 404 && text.includes('a6_')) {
+      throw new Error('Tables absentes : exécutez le fichier supabase/schema.sql dans le SQL Editor de Supabase.')
+    }
+    if (res.status === 401) {
+      throw new Error('Clé publique refusée : utilisez la Publishable key (sb_publishable_...), jamais la clé secrète.')
+    }
     throw new Error(`Erreur cloud ${res.status} : ${text.slice(0, 220)}`)
   }
   if (res.status === 204) return null
