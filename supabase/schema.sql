@@ -48,7 +48,14 @@ create table if not exists public.a6_app_state (
   updated_at timestamptz default now()
 );
 
--- 5. Sécurité : activer RLS + policies pour la clé publique (anon)
+-- 5. Privilèges explicites pour le rôle public (nécessaires à PostgREST / anon)
+grant usage on schema public to anon, authenticated;
+grant select, insert, update, delete on public.a6_admin to anon, authenticated;
+grant select, insert, update, delete on public.a6_access_codes to anon, authenticated;
+grant select, insert, update, delete on public.a6_sessions to anon, authenticated;
+grant select, insert, update, delete on public.a6_app_state to anon, authenticated;
+
+-- 6. Sécurité : activer RLS + policies pour la clé publique (anon)
 -- Les codes sont stockés uniquement hachés (SHA-256) : la clé publique ne
 -- permet donc pas de lire un code utilisable. Le premier administrateur doit
 -- être configuré avant toute mise en production. Pour une sécurité maximale,
