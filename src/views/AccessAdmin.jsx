@@ -1,10 +1,15 @@
-import React, { useMemo, useState } from 'react'
-import { KeyRound, Plus, Copy, Check, Shield, Ban, CheckCircle2, Trash2, Download, Users, Search, LockKeyhole, AlertTriangle } from 'lucide-react'
+import React, { useEffect, useMemo, useState } from 'react'
+import { KeyRound, Plus, Copy, Check, Shield, Ban, CheckCircle2, Trash2, Download, Users, Search, LockKeyhole, AlertTriangle, Cloud, Database } from 'lucide-react'
 import { Card, SectionTitle, Badge, Empty } from '../lib/ui'
 import { createCode, listCodes, setCodeActive, deleteCode, changeAdminCode, exportCodesCSV } from '../lib/auth'
+import { testCloudConnection, setCloudConfig, clearCloudConfig, getCloudConfig } from '../lib/cloud'
 
-export default function AccessAdmin({ ds }) {
-  const [codes, setCodes] = useState(() => listCodes())
+export default function AccessAdmin({ ds, cloudMode, onCloudChange }) {
+  const [codes, setCodes] = useState([])
+  const [sbUrl, setSbUrl] = useState(() => getCloudConfig()?.url || '')
+  const [sbKey, setSbKey] = useState('')
+  const [cloudBusy, setCloudBusy] = useState(false)
+  const [cloudMsg, setCloudMsg] = useState('')
   const [employeeName, setEmployeeName] = useState('')
   const [label, setLabel] = useState('')
   const [role, setRole] = useState('user')
@@ -18,15 +23,37 @@ export default function AccessAdmin({ ds }) {
   const [msg, setMsg] = useState('')
   const [err, setErr] = useState('')
 
-  const refresh = () => setCodes(listCodes())
+  const refresh = async () => { try { setCodes(await listCodes()) } catch (e) { setErr(e.message) } }
+  useEffect(() => { refresh() }, [cloudMode])
+
   const names = useMemo(() => [...new Set(ds.employees.map(e => e.name))].sort((a, b) => a.localeCompare(b, 'fr')), [ds.employees])
+
+  const connectCloud = async () => {
+    setCloudBusy(true); setCloudMsg(''); setErr('')
+    try {
+      setCloudConfig({ url: sbUrl, anonKey: sbKey })
+      await testCloudConnection()
+      onCloudChange(true)
+      setCloudMsg('Base cloud connectée : les codes et les saisies sont désormais partagés sur tous les appareils.')
+      setSbKey('')
+    } catch (e) {
+      setErr(e.message)
+    } finally { setCloudBusy(false) }
+  }
+
+  const disconnectCloud = () => {
+    clearCloudConfig()
+    setSbKey('')
+    onCloudChange(false)
+    setCloudMsg('Retour au stockage local sur cet appareil.')
+  }
 
   const generate = async (name = employeeName) => {
     setErr(''); setMsg('')
     const res = await createCode({ employeeName: name, label: label || name, role, daysValid, maxUses })
     if (!res.ok) { setErr(res.error); return }
     setCreated(prev => [res.code, ...prev])
-    setCodes(listCodes())
+    await refresh()
     setLabel('')
     setMsg(`Code généré pour ${res.entry.label}.`)
   }
@@ -53,7 +80,7 @@ export default function AccessAdmin({ ds }) {
   }
 
   const downloadCSV = () => {
-    const blob = new Blob([exportCodesCSV()], { type: 'text/csv;charset=utf-8' })
+    const blob = new Blob([exportCodesCSV(codes)], { type: 'text/csv;charset=utf-8' })
     const a = document.createElement('a')
     a.href = URL.createObjectURL(blob)
     a.download = `codes-acces-A6-${new Date().toISOString().slice(0, 10)}.csv`
@@ -75,6 +102,29 @@ export default function AccessAdmin({ ds }) {
   return (
     <div className="view-stack">
       <SectionTitle fr="Codes d’accès · Administration" hint="Générez et gérez les codes nominatifs obligatoires pour ouvrir l’application." />
+
+      <Card className="pad cloud-card">
+        <div className="created-head">
+          <h3 className="panel-h"><Cloud size={17} /> Base de données cloud partagée (Supabase · gratuite)</h3>
+          <Badge tone={cloudMode ? 'teal' : 'amber'}>{cloudMode ? 'Cloud actif' : 'Mode local'}</Badge>
+        </div>
+        <p className="muted">Pour que les codes générés par l’administrateur fonctionnent sur le téléphone de chaque collaborateur et que les saisies soient partagées, connectez un projet Supabase gratuit (compatible Vercel). Les données restent dans votre propre projet.</p>
+        <ol className="cloud-steps">
+          <li>Créez un projet gratuit sur <strong>supabase.com</strong> → <em>New project</em>.</li>
+          <li>Ouvrez <strong>SQL Editor</strong> → collez le contenu de <code>supabase/schema.sql</code> → <em>Run</em>.</li>
+          <li>Copiez <strong>Project URL</strong> et <strong>anon public key</strong> (Settings → API) ci-dessous, puis cliquez sur <em>Connecter</em>.</li>
+        </ol>
+        <div className="cloud-fields">
+          <label className="field"><span>Project URL</span><input value={sbUrl} onChange={e => setSbUrl(e.target.value)} placeholder="https://xxxxxxxx.supabase.co" /></label>
+          <label className="field"><span>Clé publique (anon key)</span><input type="password" value={sbKey} onChange={e => setSbKey(e.target.value)} placeholder="eyJhbGciOi..." autoComplete="off" /></label>
+          <div className="cloud-btns">
+            <button className="btn primary" disabled={cloudBusy} onClick={connectCloud}><Database size={15} /> {cloudBusy ? 'Test…' : 'Connecter'}</button>
+            {cloudMode && <button className="btn ghost" onClick={disconnectCloud}>Désactiver</button>}
+          </div>
+        </div>
+        {cloudMsg && <div className="inline-ok"><CheckCircle2 size={15} /> {cloudMsg}</div>}
+        {cloudMode && <div className="note-card"><AlertTriangle size={15} /><span>Le premier administrateur doit être activé une fois sur un appareil connecté au cloud ; le code maître sera alors valable partout. Les codes existants en mode local ne sont pas migrés automatiquement.</span></div>}
+      </Card>
 
       <div className="mini-grid">
         <Card className="mini-stat"><KeyRound size={16} className="t-teal" /><strong>{activeCount}</strong><span>Codes actifs</span></Card>
@@ -193,10 +243,10 @@ export default function AccessAdmin({ ds }) {
                   <td>{c.usedCount}{c.maxUses ? ` / ${c.maxUses}` : ''}</td>
                   <td>{c.lastUsed ? c.lastUsed.slice(0, 16).replace('T', ' ') : '—'}</td>
                   <td className="row-gap">
-                    <button className="icon-btn tiny" title={c.active ? 'Révoquer' : 'Réactiver'} onClick={() => { setCodeActive(c.id, !c.active); refresh() }}>
+                    <button className="icon-btn tiny" title={c.active ? 'Révoquer' : 'Réactiver'} onClick={async () => { await setCodeActive(c.id, !c.active); await refresh() }}>
                       {c.active ? <Ban size={14} /> : <CheckCircle2 size={14} />}
                     </button>
-                    <button className="icon-btn tiny danger" title="Supprimer" onClick={() => { if (window.confirm(`Supprimer le code ${c.code} ?`)) { deleteCode(c.id); refresh() } }}>
+                    <button className="icon-btn tiny danger" title="Supprimer" onClick={async () => { if (window.confirm(`Supprimer le code ${c.code} ?`)) { await deleteCode(c.id); await refresh() } }}>
                       <Trash2 size={14} />
                     </button>
                   </td>
@@ -210,7 +260,9 @@ export default function AccessAdmin({ ds }) {
 
       <div className="note-card">
         <AlertTriangle size={15} />
-        <span>Les codes sont stockés hachés dans le navigateur de cet appareil (SHA-256). Pour une gestion centralisée multi-appareils, l’application pourra être connectée à une base de données partagée dans une étape ultérieure.</span>
+        <span>{cloudMode
+          ? 'Les codes et les saisies sont stockés dans votre base Supabase partagée (codes hachés SHA-256) : un code créé ici fonctionne immédiatement sur n’importe quel téléphone ou ordinateur.'
+          : 'Les codes sont actuellement stockés hachés dans le navigateur de cet appareil uniquement. Connectez la base cloud ci-dessus pour les partager entre tous les appareils.'}</span>
       </div>
     </div>
   )

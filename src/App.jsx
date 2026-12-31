@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react'
+import React, { useEffect, useMemo, useRef, useState } from 'react'
 import {
   LayoutDashboard, Users, CalendarRange, Radio, Radar, Sparkles, SlidersHorizontal,
   Database, Command, Search, Sun, Moon, X, CornerDownLeft, Menu, Bell, Download,
@@ -8,7 +8,7 @@ import { SEED } from './data/seed'
 import { computeDataset } from './lib/engine'
 import { runCommand } from './lib/nlp'
 import { exportCompanyWorkbook } from './lib/io'
-import { getSession, logout } from './lib/auth'
+import { getSession, logout, isCloud, validateSession, loadSharedStateMeta, saveSharedState } from './lib/auth'
 import Login from './views/Login'
 import Overview from './views/Overview'
 import Team, { EmployeeDrawer } from './views/Team'
@@ -71,10 +71,72 @@ export default function App() {
   const [cmdResult, setCmdResult] = useState(null)
   const [menuOpen, setMenuOpen] = useState(false)
   const [now, setNow] = useState(new Date())
+  const [cloudMode, setCloudMode] = useState(() => isCloud())
+  const [cloudLoaded, setCloudLoaded] = useState(false)
+  const [syncMsg, setSyncMsg] = useState('')
+  const skipNextSave = useRef(false)
+  const remoteStamp = useRef('')
 
   useEffect(() => {
     try { localStorage.setItem(DELTA_KEY, JSON.stringify(delta)) } catch {}
   }, [delta])
+
+  // Validation de la session distante au démarrage
+  useEffect(() => {
+    if (!session || !cloudMode) return
+    let alive = true
+    validateSession().then(s => { if (alive && !s) setSession(null) }).catch(() => {})
+    return () => { alive = false }
+  }, [session, cloudMode])
+
+  // Chargement initial de l'état partagé avant toute écriture cloud
+  useEffect(() => {
+    if (!session || !cloudMode) { setCloudLoaded(false); remoteStamp.current = ''; return }
+    let alive = true
+    setCloudLoaded(false)
+    loadSharedStateMeta().then(row => {
+      if (!alive) return
+      remoteStamp.current = row?.updated_at || ''
+      if (row?.payload && typeof row.payload === 'object') {
+        skipNextSave.current = true
+        setDelta(d => ({ ...d, ...row.payload, settings: { ...d.settings, ...(row.payload.settings || {}) } }))
+      }
+      setCloudLoaded(true)
+    }).catch(e => {
+      if (alive) { setSyncMsg(`Synchronisation impossible : ${e.message}`); setCloudLoaded(true) }
+    })
+    return () => { alive = false }
+  }, [session, cloudMode])
+
+  // Sauvegarde automatique de l'état dans la base cloud (avec anti-rebond)
+  useEffect(() => {
+    if (!session || !cloudMode || !cloudLoaded) return
+    const t = setTimeout(() => {
+      if (skipNextSave.current) { skipNextSave.current = false; return }
+      saveSharedState(delta)
+        .then(stamp => { if (stamp) remoteStamp.current = stamp; setSyncMsg('') })
+        .catch(e => setSyncMsg(`Sauvegarde cloud en échec : ${e.message}`))
+    }, 900)
+    return () => clearTimeout(t)
+  }, [delta, session, cloudMode, cloudLoaded])
+
+  // Rapport périodique depuis les autres appareils (synchronisation multi-appareils)
+  useEffect(() => {
+    if (!session || !cloudMode || !cloudLoaded) return
+    let alive = true
+    const timer = setInterval(async () => {
+      try {
+        const row = await loadSharedStateMeta()
+        if (!alive || !row?.updated_at) return
+        if (remoteStamp.current && row.updated_at !== remoteStamp.current) {
+          remoteStamp.current = row.updated_at
+          skipNextSave.current = true
+          setDelta(d => ({ ...d, ...(row.payload || {}), settings: { ...d.settings, ...(row.payload?.settings || {}) } }))
+        } else if (!remoteStamp.current) remoteStamp.current = row.updated_at
+      } catch {}
+    }, 20000)
+    return () => { alive = false; clearInterval(timer) }
+  }, [session, cloudMode, cloudLoaded])
 
   useEffect(() => {
     const name = new URLSearchParams(window.location.search).get('employee')
@@ -199,7 +261,7 @@ export default function App() {
           ))}
         </nav>
         <div className="sidebar-foot">
-          <div className="side-status"><span className="live-dot" /><span>Actif · données locales</span></div>
+          <div className="side-status"><span className="live-dot" /><span>{cloudMode ? 'Cloud actif · partagé' : 'Actif · données locales'}</span></div>
           <small>Resp. : M. Ahmed RADI</small>
           <small>Cycle : 23 → 22</small>
         </div>
@@ -237,7 +299,7 @@ export default function App() {
               <span>{session.name}</span>
               {isAdmin && <em>Admin</em>}
             </div>
-            <button className="icon-btn" onClick={() => { logout(); setSession(null); setView('overview') }} title="Déconnexion"><LogOut size={17} /></button>
+            <button className="icon-btn" onClick={async () => { await logout(); setSession(null); setView('overview') }} title="Déconnexion"><LogOut size={17} /></button>
           </div>
         </header>
 
@@ -252,7 +314,8 @@ export default function App() {
           {view === 'intelligence' && <IntelligenceView ds={ds} setSelected={setSelected} focus="all" />}
           {view === 'simulator' && <SimulatorView ds={ds} />}
           {view === 'data' && <DataCenter {...props} setDelta={setDelta} resetAll={resetAll} />}
-          {view === 'acces' && isAdmin && <AccessAdmin ds={ds} />}
+          {syncMsg && <div className="inline-err">{syncMsg}</div>}
+          {view === 'acces' && isAdmin && <AccessAdmin ds={ds} cloudMode={cloudMode} onCloudChange={v => setCloudMode(v)} />}
         </main>
       </div>
 

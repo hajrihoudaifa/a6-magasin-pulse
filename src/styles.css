@@ -733,7 +733,12 @@ button { cursor: pointer; }
   #print-root .sheet-doc { border: 0 !important; box-shadow: none !important; padding: 0 !important; max-width: none !important; }
 }
 
-/* Codes d'accès */
+/* Codes d'accès & Cloud */
+.cloud-card { border-color: var(--blue); }
+.cloud-steps { margin: 10px 0 14px; padding-left: 20px; font-size: 11.5px; color: var(--ink-2); display: flex; flex-direction: column; gap: 5px; }
+.cloud-steps code { background: var(--surface-2); padding: 1px 5px; border-radius: 5px; font-size: 11px; }
+.cloud-fields { display: grid; grid-template-columns: 1fr 1fr auto; gap: 10px; align-items: end; }
+.cloud-btns { display: flex; gap: 7px; }
 .mini-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
 .two-col { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-items: start; }
 .created-box { border-color: var(--teal); }
@@ -772,6 +777,7 @@ button { cursor: pointer; }
   .topbar-title { display: none; }
   .nav-pill button { font-size: 11px; padding: 6px 11px; }
   .content { padding: 10px; }
+  .cloud-fields { grid-template-columns: 1fr; }
   .date-selectors, .time-row { grid-template-columns: 1fr 1fr; }
   .duration-box { grid-column: span 2; }
   .form-grid { grid-template-columns: 1fr; }
