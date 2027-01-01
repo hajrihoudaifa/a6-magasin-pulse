@@ -1,4 +1,4 @@
-// Règles horaires A6- Magasin — Espace Équipements
+// Règles horaires DÉPÔT A6 — Espace Équipements
 // Heures de travail :
 //   Lun–Jeu : 09:00–13:00 / 14:30–18:00
 //   Ven     : 09:00–12:00 / 14:00–18:30
@@ -8,6 +8,8 @@
 //   Lun–Ven : à partir de 18:30
 //   Sam     : à partir de 13:00
 //   Dim     : journée complète à partir de 09:00
+
+import { holidayOvertimeRule } from './holidays'
 
 export const DAYS_FR = ['Dimanche', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi']
 export const DAYS_SHORT = ['Dim', 'Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam']
@@ -49,10 +51,16 @@ export function durationHours(du, a) {
   return Math.round(((overnight ? e + 1440 : e) - s) / 6) / 10
 }
 
-export function validateEntry(weekday, du, a) {
+export function validateEntry(weekday, du, a, holiday = null) {
   const messages = []
   const s = toMin(du), e = toMin(a)
-  const rule = overtimeRule(weekday)
+  const rule = holiday ? holidayOvertimeRule(holiday) : overtimeRule(weekday)
+  if (holiday) {
+    messages.push({
+      level: 'info',
+      text: `Jour férié payé : ${holiday.name}${holiday.estimated ? ' (date estimée à confirmer)' : ''} — ${holiday.note}.`
+    })
+  }
   if (s == null || e == null) {
     messages.push({ level: 'warn', text: 'Renseignez les heures « De » et « À » pour calculer la durée.' })
     return messages

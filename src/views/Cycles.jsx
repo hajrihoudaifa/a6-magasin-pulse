@@ -1,8 +1,10 @@
 import React from 'react'
-import { CalendarRange, Download, FileSpreadsheet, Users, Clock3, UserMinus, Plane } from 'lucide-react'
+import { CalendarRange, Download, FileSpreadsheet, Users, Clock3, UserMinus, Plane, CalendarDays } from 'lucide-react'
 import { Card, SectionTitle, Badge, t, Empty } from '../lib/ui'
 import { fmtHours, cycleReport } from '../lib/engine'
 import { exportCSV, exportWorkbook } from '../lib/io'
+import { holidaysInRange } from '../lib/holidays'
+import { fmtDateFr } from '../lib/rules'
 
 export default function Cycles({ ds, lang, cycleKey, setCycleKey, settings, state }) {
   const L = lang
@@ -43,6 +45,16 @@ export default function Cycles({ ds, lang, cycleKey, setCycleKey, settings, stat
       {report.rows.length === 0
         ? <Card className="pad"><Empty>{'Aucune donnée pour ce cycle'}</Empty></Card>
         : <>
+          <Card className="pad">
+            <h3 className="panel-h"><CalendarDays size={17} /> Jours fériés du cycle · DÉPÔT A6</h3>
+            {(() => {
+              const hs = holidaysInRange(report.cycle?.start, report.cycle?.end, settings)
+              return hs.length ? <div className="chip-row">{hs.map((h, i) => (
+                <span key={`${h.date}-${i}`} className="chip-btn">{fmtDateFr(h.date)} · {h.name}{h.estimated && <em> (estimée)</em>}</span>
+              ))}</div> : <p className="muted">Aucun jour férié payé sur ce cycle.</p>
+            })()}
+          </Card>
+
           <div className="kpi-grid four">
             <Card className="mini-stat"><Clock3 size={16} className="t-teal" /><strong>{fmtHours(report.totalHours)} h</strong><span>{'Heures supp.'}</span></Card>
             <Card className="mini-stat"><Users size={16} className="t-blue" /><strong>{report.rows.length}</strong><span>{'Collaborateurs'}</span></Card>

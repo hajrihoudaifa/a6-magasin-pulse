@@ -44,7 +44,7 @@ function serialToTime(v) {
 export function exportJSON(state) {
   const blob = new Blob([JSON.stringify({
     exportedAt: new Date().toISOString(),
-    meta: { site: 'A6- Magasin', manager: 'M. Ahmed RADI', cycleRule: '23 → 22' },
+    meta: { site: 'DÉPÔT A6', manager: 'M. Ahmed RADI', cycleRule: '23 → 22' },
     employees: state.employees,
     attendance: state.attendance,
     overtime: state.overtime,
@@ -146,7 +146,7 @@ export function appendAttendanceSheet(wb, rows, sheetName, label = '(du 23/12/20
   }
   set(0, 0, 'Responsable : M. Ahmed RADI')
   set(1, 0, 'Suivi- Présence Personnel')
-  set(1, 11, 'A6- Magasin')
+  set(1, 11, 'DÉPÔT A6')
   const start = rows.find(r => r.cycleStart)?.cycleStart
   set(3, 0, start ? dateSerial(start) : null, 'd/m')
   set(3, 5, `    ${label}`)
@@ -179,7 +179,7 @@ export function exportCompanyWorkbook(state) {
   const roster = state.employees.filter(e => e.inRoster)
     .sort((a, b) => (a.rosterOrder || 999) - (b.rosterOrder || 999))
     .map(e => ({ Effectif: e.rosterOrder, 'Nom & Prénom': e.name }))
-  const wsEff = XLSX.utils.json_to_sheet([{ '²': 'A6- Magasin' }, { 'Nom & Prénom': 'Nom & Prénom' }, ...roster], { skipHeader: true })
+  const wsEff = XLSX.utils.json_to_sheet([{ '²': 'DÉPÔT A6' }, { 'Nom & Prénom': 'Nom & Prénom' }, ...roster], { skipHeader: true })
   wsEff['!cols'] = [{ wch: 10 }, { wch: 30 }]
   XLSX.utils.book_append_sheet(wb, wsEff, 'Effectif')
 

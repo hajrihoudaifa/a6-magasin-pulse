@@ -54,7 +54,7 @@ export default function Login({ onAuthenticated }) {
         <div className="login-divider" />
 
         <div className="login-head">
-          <span className="login-kicker"><ShieldCheck size={13} /> A6- Magasin · Portail RH {cloud && <>· <Cloud size={12} /> Cloud</>}</span>
+          <span className="login-kicker"><ShieldCheck size={13} /> DÉPÔT A6 · Portail RH {cloud && <>· <Cloud size={12} /> Cloud</>}</span>
           <h1>{setup === null ? 'Chargement…' : setup ? 'Activation de l’administrateur' : 'Accès sécurisé'}</h1>
           <p>{setup
             ? 'Définissez le code maître qui vous permettra de générer les codes d’accès de toute l’équipe.'
@@ -115,10 +115,10 @@ export default function Login({ onAuthenticated }) {
           <CheckCircle2 size={14} />
           <span>{setup
             ? 'Ce code est stocké localement de façon hachée. Notez-le soigneusement.'
-            : 'Accès nominatif · Codes générés par l’administrateur A6- Magasin'}</span>
+            : 'Accès nominatif · Codes générés par l’administrateur DÉPÔT A6'}</span>
         </div>
       </div>
-      <div className="login-watermark">Espace Équipements · A6- Magasin · Suivi des heures supplémentaires</div>
+      <div className="login-watermark">Espace Équipements · DÉPÔT A6 · Suivi des heures supplémentaires</div>
     </div>
   )
 }

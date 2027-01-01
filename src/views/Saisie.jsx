@@ -9,13 +9,14 @@ import {
   DAYS_FR, DAYS_SHORT, MONTHS_FR, WORK_SCHEDULE, overtimeRule, durationHours,
   validateEntry, isoOf, weekdayOf, shiftDays, fmtDateFr, employeeSuggestions
 } from '../lib/rules'
+import { holidayOf, holidaysOfYear, holidayOvertimeRule } from '../lib/holidays'
 
 const todayIso = () => {
   const d = new Date()
   return isoOf(d.getFullYear(), d.getMonth(), d.getDate())
 }
 
-export default function Saisie({ state, ds, onSaveOvertime, onDeleteOvertime, onSaveAttendance, go }) {
+export default function Saisie({ state, ds, settings = {}, onSaveOvertime, onDeleteOvertime, onSaveAttendance, go }) {
   const [mode, setMode] = useState('ot')
   const [date, setDate] = useState(todayIso)
   const [du, setDu] = useState('18:30')
@@ -40,11 +41,13 @@ export default function Saisie({ state, ds, onSaveOvertime, onDeleteOvertime, on
   const names = useMemo(() => [...new Set(ds.employees.map(e => e.name))].sort((x, y) => x.localeCompare(y, 'fr')), [ds.employees])
   const [y, m, d] = date.split('-').map(Number)
   const weekday = weekdayOf(date)
-  const rule = overtimeRule(weekday)
+  const holiday = holidayOf(date, settings)
+  const rule = holiday ? holidayOvertimeRule(holiday) : overtimeRule(weekday)
   const sched = WORK_SCHEDULE[weekday]
   const cycle = cycleOf(date)
   const duration = durationHours(du, a)
-  const messages = validateEntry(weekday, du, a)
+  const messages = validateEntry(weekday, du, a, holiday)
+  const yearHolidays = holidaysOfYear(y, settings)
   const hasError = messages.some(x => x.level === 'error')
 
   const allMotifs = useMemo(() => [...new Set(state.overtime.map(r => r.motif).filter(Boolean))].sort((x, z) => x.localeCompare(z, 'fr')), [state.overtime])
@@ -139,7 +142,7 @@ export default function Saisie({ state, ds, onSaveOvertime, onDeleteOvertime, on
 
   return (
     <div className="view-stack">
-      <SectionTitle fr="Saisie assistée · A6- Magasin"
+      <SectionTitle fr="Saisie assistée · DÉPÔT A6"
         hint="La date, le collaborateur, le motif et l’heure de début sont proposés automatiquement ; chaque champ reste modifiable." />
 
       <div className="saisie-tabs">
@@ -174,7 +177,21 @@ export default function Saisie({ state, ds, onSaveOvertime, onDeleteOvertime, on
               <button className="chip-btn" onClick={() => setDate(shiftDays(todayIso(), -1))}>Hier</button>
               <Badge tone="blue">{DAYS_FR[weekday]} · {fmtDateFr(date)}</Badge>
               {cycle && <Badge tone="teal">Cycle {cycle.label}</Badge>}
+              {holiday && <Badge tone="violet">Férié · {holiday.name}</Badge>}
             </div>
+            {yearHolidays.length > 0 && (
+              <div className="holiday-quick">
+                <span className="holiday-quick-title">Jours fériés {y} (secteur privé)</span>
+                <div className="chip-row">
+                  {yearHolidays.map((h, i) => (
+                    <button key={`${h.date}-${i}`} className={`chip-btn ${date === h.date ? 'on' : ''}`}
+                      title={h.note} onClick={() => setDate(h.date)}>
+                      {String(Number(h.date.slice(8))).padStart(2, '0')}/{h.date.slice(5, 7)} · {h.name}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
           </Card>
 
           <Card className="pad">
@@ -317,9 +334,27 @@ export default function Saisie({ state, ds, onSaveOvertime, onDeleteOvertime, on
               <li><span>Lundi – Vendredi</span><strong>18:30 +</strong></li>
               <li><span>Samedi</span><strong>13:00 +</strong></li>
               <li><span>Dimanche</span><strong>09:00 + (journée)</strong></li>
+              <li className={holiday ? 'today' : ''}><span>Jour férié payé</span><strong>09:00 + (journée)</strong></li>
             </ul>
             <div className="sched-today"><strong>Aujourd’hui ({DAYS_FR[weekday]})</strong> : {sched.label}</div>
           </Card>
+
+          {holidaysOfYear(2027, settings).length > 0 && (
+            <Card className="pad">
+              <h3 className="panel-h"><CalendarDays size={17} /> Jours fériés 2027 · secteur privé</h3>
+              <p className="muted">14 jours payés (hors 1er janvier et hors éventuel 2e jour d’Aïd). Les dates estimées sont ajustables dans <em>Données → Réglages fériés</em>.</p>
+              <ul className="holiday-list">
+                {holidaysOfYear(2027, settings).map((h, i) => (
+                  <li key={`${h.date}-${i}`} className={date === h.date ? 'on' : ''}>
+                    <button onClick={() => setDate(h.date)}>
+                      <strong>{fmtDateFr(h.date)}</strong>
+                      <span>{h.name}{h.estimated && <em> · estimée</em>}</span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </Card>
+          )}
 
           <Card className="pad">
             <h3 className="panel-h"><Copy size={16} /> Dernières saisies</h3>

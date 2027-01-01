@@ -148,7 +148,7 @@ function buildAttendanceRow(r, idx) {
   }
 }
 
-function detectAnomalies(otRows, atRows, employees) {
+function detectAnomalies(otRows, atRows, employees, removed = new Set()) {
   const list = []
   const rosterNames = new Set(employees.filter(e => e.inRoster).map(e => e.name))
   const allNames = new Set(employees.map(e => e.name))
@@ -225,7 +225,7 @@ function detectAnomalies(otRows, atRows, employees) {
   })
 
   // 7. Employees present in logs but absent from Effectif roster
-  const outside = [...allNames].filter(n => !rosterNames.has(n))
+  const outside = [...allNames].filter(n => !rosterNames.has(n) && !removed.has(n))
   outside.forEach(n => {
     const count = otRows.filter(r => r.employeeName === n).length + atRows.filter(r => r.employeeName === n).length
     list.push({
@@ -285,7 +285,8 @@ export function computeDataset(state) {
   const excluded = new Set(state.excludedRowUids || [])
   const activeOt = otRows.filter(r => !excluded.has(r.uid) && r.validHours)
   const resolved = new Set(state.resolvedAnomalies || [])
-  const anomalies = detectAnomalies(otRows, atRows, employees)
+  const removed = new Set(state.removedEmployees || [])
+  const anomalies = detectAnomalies(otRows, atRows, employees, removed)
     .filter(a => !resolved.has(a.id) && !(a.rowUid && excluded.has(a.rowUid)))
 
   const empMap = new Map()
@@ -441,7 +442,9 @@ export function computeDataset(state) {
   const pulse = buildPulseModel(activeOt, state.livePunches || [])
 
   return {
-    otRows, atRows, activeOt, anomalies, employees: ranked,
+    otRows, atRows, activeOt, anomalies,
+    employees: ranked.filter(e => !removed.has(e.name)),
+    allTimeEmployees: ranked,
     totalHours, avgHours, totalSessions: activeOt.length,
     totalAbsenceDays: atRows.filter(r => r.type === 'absence').reduce((a, r) => a + r.days, 0),
     totalLeaveDays: atRows.filter(r => r.type === 'leave').reduce((a, r) => a + r.days, 0),

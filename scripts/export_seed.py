@@ -92,14 +92,30 @@ for sn in OT_SHEETS:
         if plausible_name(v) and "(du " not in v:
             seen.add(v)
 
+# Collaborateurs ayant quitté l'entreprise / non actifs au DÉPÔT A6.
+# Leurs saisies historiques sont conservées pour les cycles de paie passés,
+# mais ils sont masqués des listes actives, suggestions et génération de codes.
+REMOVED_EMPLOYEES = {
+    # Hors Effectif (15)
+    "ABDELALIM HABIB ALLAH MALIK", "ANAS ABOUFATH", "ANAS BOUSSERHANE",
+    "AYMAN EL GHAZI", "FADIL ABDELAZIZ", "HAMZA JADIR", "JAAFARI Othmane",
+    "MEHDI KHAIF", "MEHDI LAFRIKH", "Omar Ourazzouq", "RACHIDI TARIK",
+    "SOUFIANE ILA", "YASSINE ERTIL", "YASSINE TAKATART", "khalil fikri",
+    # Effectif mais sans activité ou départ ancien (5)
+    "ELMIR Abdelali", "EL AOUD Achraf", "CHAMSSI Saad",
+    "ZOUHARI Elbachir", "MAGANI Nabil",
+}
+
 employees = [
     {"id": i, "name": n, "inRoster": True, "rosterOrder": i,
-     "manager": "M. Ahmed RADI", "site": "A6- Magasin"}
+     "active": n not in REMOVED_EMPLOYEES,
+     "manager": "M. Ahmed RADI", "site": "DÉPÔT A6"}
     for i, n in roster
 ]
 for k, n in enumerate(sorted(seen - roster_names), 100):
     employees.append({"id": k, "name": n, "inRoster": False, "rosterOrder": None,
-                      "manager": "M. Ahmed RADI", "site": "A6- Magasin"})
+                      "active": n not in REMOVED_EMPLOYEES,
+                      "manager": "M. Ahmed RADI", "site": "DÉPÔT A6"})
 
 # 2. Attendance (Suivi-Présence Personnel)
 attendance = []
@@ -153,6 +169,11 @@ for sn in OT_SHEETS:
             "du": du, "a": a, "dureeHours": dur,
             "flag": trimmed(ws.cell(r, 12).value),
         })
+
+(OUT / "removed_employees.json").write_text(
+    json.dumps(sorted(REMOVED_EMPLOYEES), ensure_ascii=False, indent=2), encoding="utf-8"
+)
+print(OUT / "removed_employees.json", len(REMOVED_EMPLOYEES))
 
 for name, obj in [("employees", employees), ("attendance", attendance), ("overtime", overtime)]:
     p = OUT / f"{name}.json"

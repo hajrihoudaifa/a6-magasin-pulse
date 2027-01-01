@@ -27,7 +27,7 @@ export default function SheetDocument({ sheet }) {
         <div className="sheet-meta">
           <div><strong>Date :</strong> {fmtDateFr(date)}</div>
           <div><strong>Jour :</strong> {dayName}</div>
-          <div><strong>Site :</strong> A6- Magasin</div>
+          <div><strong>Site :</strong> DÉPÔT A6</div>
         </div>
       </div>
 
@@ -78,7 +78,7 @@ export default function SheetDocument({ sheet }) {
           <div className="sign-line" />
         </div>
       </div>
-      <div className="sheet-foot">Espace Équipements · A6- Magasin · Document généré par l’application de suivi RH</div>
+      <div className="sheet-foot">Espace Équipements · DÉPÔT A6 · Document généré par l’application de suivi RH</div>
     </div>
   )
 }

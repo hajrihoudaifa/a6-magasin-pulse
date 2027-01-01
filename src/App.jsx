@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react'
 import {
   LayoutDashboard, Users, CalendarRange, Radio, Radar, Sparkles, SlidersHorizontal,
   Database, Command, Search, Sun, Moon, X, CornerDownLeft, Menu, Bell, Download,
-  PenLine, Printer, KeyRound, LogOut, ShieldCheck, Plus
+  PenLine, Printer, KeyRound, LogOut, ShieldCheck, Plus, CalendarCheck2
 } from 'lucide-react'
 import { SEED } from './data/seed'
 import { computeDataset } from './lib/engine'
@@ -17,14 +17,15 @@ import Pulse from './views/Pulse'
 import { AnomaliesView, IntelligenceView, SimulatorView } from './views/Intelligence'
 import DataCenter from './views/DataCenter'
 import Saisie from './views/Saisie'
+import Pointage from './views/Pointage'
 import Fiches from './views/Fiches'
 import AccessAdmin from './views/AccessAdmin'
 
 const DELTA_KEY = 'a6pulse-delta-v4'
 const EMPTY_DELTA = {
   livePunches: [], notes: {}, resolvedAnomalies: [], excludedRowUids: [],
-  addedRoster: [], importedOvertime: [], importedAttendance: [], archives: [],
-  settings: { rate: 45, lang: 'fr', theme: 'light', cycle: '2026-12' }
+  addedRoster: [], importedOvertime: [], importedAttendance: [], archives: [], pointage: [],
+  settings: { rate: 45, lang: 'fr', theme: 'light', cycle: '2026-12', aidSecondDay: false, holidayOverrides: {}, customHolidays: [] }
 }
 
 function loadDelta() {
@@ -45,6 +46,7 @@ function applyUrlOverrides(delta) {
 const NAV = [
   ['overview', 'Tableau de bord', LayoutDashboard],
   ['saisie', 'Saisie assistée', PenLine],
+  ['pointage', 'Pointage & Paie', CalendarCheck2],
   ['fiches', 'Fiches & Archives', Printer],
   ['team', 'Effectif', Users],
   ['cycles', 'Cycles de paie', CalendarRange],
@@ -160,9 +162,11 @@ export default function App() {
   }, [delta.settings.theme])
 
   const state = useMemo(() => ({
-    employees: [...SEED.employees, ...delta.addedRoster],
+    employees: [...SEED.employees.filter(e => e.active !== false), ...delta.addedRoster],
+    removedEmployees: SEED.removedEmployees,
     attendance: [...SEED.attendance, ...delta.importedAttendance],
     overtime: [...SEED.overtime, ...delta.importedOvertime],
+    pointage: delta.pointage || [],
     livePunches: delta.livePunches,
     notes: delta.notes,
     resolvedAnomalies: delta.resolvedAnomalies,
@@ -184,7 +188,7 @@ export default function App() {
       const exists = state.employees.find(e => e.name === a.employeeName)
       if (!exists) setDelta(d => ({ ...d, addedRoster: [...d.addedRoster, {
         id: 200 + d.addedRoster.length, name: a.employeeName, inRoster: true,
-        rosterOrder: null, manager: 'M. Ahmed RADI', site: 'A6- Magasin'
+        rosterOrder: null, manager: 'M. Ahmed RADI', site: 'DÉPÔT A6'
       }] }))
     }
     if (a.type === 'duplicate') setDelta(d => ({ ...d, excludedRowUids: [...d.excludedRowUids, a.rowUid] }))
@@ -196,7 +200,7 @@ export default function App() {
       const existing = new Set(state.employees.map(e => e.name))
       const add = items.filter(a => a.employeeName && !existing.has(a.employeeName)).map((a, i) => ({
         id: 200 + delta.addedRoster.length + i, name: a.employeeName, inRoster: true,
-        rosterOrder: null, manager: 'M. Ahmed RADI', site: 'A6- Magasin'
+        rosterOrder: null, manager: 'M. Ahmed RADI', site: 'DÉPÔT A6'
       }))
       setDelta(d => ({ ...d, addedRoster: [...d.addedRoster, ...add] }))
     }
@@ -212,6 +216,7 @@ export default function App() {
   const onDeleteOvertime = uid => setDelta(d => ({ ...d, importedOvertime: d.importedOvertime.filter(r => r.sourceRow !== uid) }))
   const onSaveAttendance = rows => setDelta(d => ({ ...d, importedAttendance: [...d.importedAttendance, ...rows] }))
   const setArchives = fn => setDelta(d => ({ ...d, archives: typeof fn === 'function' ? fn(d.archives) : fn }))
+  const setPointage = fn => setDelta(d => ({ ...d, pointage: typeof fn === 'function' ? fn(d.pointage || []) : fn }))
   const resetAll = () => {
     if (window.confirm('Effacer toutes les modifications locales ?')) setDelta(EMPTY_DELTA)
   }
@@ -249,7 +254,7 @@ export default function App() {
       <aside className={`sidebar ${menuOpen ? 'open' : ''}`}>
         <div className="brand" onClick={() => go('overview')}>
           <img src="/logo.png" alt="Espace Équipements" className="brand-logo" />
-          <div><strong>ESPACE <em>ÉQUIPEMENTS</em></strong><small>A6- Magasin · RH</small></div>
+          <div><strong>ESPACE <em>ÉQUIPEMENTS</em></strong><small>DÉPÔT A6 · RH</small></div>
         </div>
         <nav className="nav">
           {visibleNav.map(([id, label, Icon]) => (
@@ -277,7 +282,7 @@ export default function App() {
           </div>
           <div className="topbar-title">
             <strong>{visibleNav.find(n => n[0] === view)?.[1]}</strong>
-            <span>A6- Magasin</span>
+            <span>DÉPÔT A6</span>
           </div>
           <div className="topbar-actions">
             <button className="btn primary small top-saisie" onClick={() => go('saisie')}><Plus size={14} /> Nouvelle saisie</button>
@@ -306,6 +311,7 @@ export default function App() {
         <main className="content">
           {view === 'overview' && <Overview {...props} />}
           {view === 'saisie' && <Saisie {...props} onSaveOvertime={onSaveOvertime} onDeleteOvertime={onDeleteOvertime} onSaveAttendance={onSaveAttendance} />}
+          {view === 'pointage' && <Pointage {...props} setPointage={setPointage} />}
           {view === 'fiches' && <Fiches {...props} archives={delta.archives} setArchives={setArchives} />}
           {view === 'team' && <Team {...props} notes={delta.notes} setNotes={setNotes} />}
           {view === 'cycles' && <Cycles {...props} cycleKey={cycleKey} />}
