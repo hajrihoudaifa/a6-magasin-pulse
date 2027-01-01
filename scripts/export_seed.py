@@ -52,6 +52,21 @@ def trimmed(v):
     return raw(v).strip() if raw(v) is not None else None
 
 
+def plausible_name(v):
+    """Filter out dates, serial numbers and headers mistakenly placed in name columns."""
+    if not v:
+        return False
+    if v.startswith(("Nom", "Responsable", "Suivi")):
+        return False
+    if re.match(r"^\d{5}(\.\d+)?$", v):
+        return False
+    if re.match(r"^\d{4}-\d{2}-\d{2}", v):
+        return False
+    if re.match(r"^\d{1,2}[/-]\d{1,2}[/-]\d{2,4}$", v):
+        return False
+    return bool(re.search(r"[A-Za-zÀ-ÿ]", v))
+
+
 ATT_SHEETS = ["2026", "2027"]
 OT_SHEETS = [" Heures-Supp De 01 A 12 2026", " Heures-Supp De 01 A 12 2027"]
 
@@ -68,13 +83,13 @@ for sn in ATT_SHEETS:
     ws = wb[sn]
     for r in range(8, ws.max_row + 1):
         v = trimmed(ws.cell(r, 1).value)
-        if v and not re.match(r"^\d{5}(\.\d+)?$", v) and not v.startswith(("Nom", "Responsable", "Suivi")):
+        if plausible_name(v):
             seen.add(v)
 for sn in OT_SHEETS:
     ws = wb[sn]
     for r in range(2, ws.max_row + 1):
         v = trimmed(ws.cell(r, 6).value)
-        if v and v != "Nom collaborateur" and "(du " not in v:
+        if plausible_name(v) and "(du " not in v:
             seen.add(v)
 
 employees = [
@@ -101,7 +116,7 @@ for sn in ATT_SHEETS:
             end = f"{m.group(6)}-{m.group(5)}-{m.group(4)}" if m else None
             continue
         nm = trimmed(cells[0])
-        if not nm or re.match(r"^\d{5}(\.\d+)?$", nm) or nm.startswith(("Nom", "Responsable", "Suivi")):
+        if not plausible_name(nm):
             continue
         s = [serial(x) for x in cells[1:11]]
         attendance.append({
