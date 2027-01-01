@@ -813,3 +813,156 @@ button { cursor: pointer; }
 .pointage-preview span { font-size: 10px; font-weight: 700; color: var(--ink-2); text-transform: uppercase; letter-spacing: .04em; }
 .pointage-preview strong { font-size: 16px; font-variant-numeric: tabular-nums; }
 @media (max-width: 600px) { .pointage-preview { grid-template-columns: 1fr 1fr; } }
+
+/* Buan ttaj · Paie & Bulletin */
+.paie-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.inline-field { display: inline-flex; align-items: center; gap: 8px; }
+.inline-field span { font-size: 10.5px; font-weight: 800; color: var(--ink-2); white-space: nowrap; }
+.inline-field select { width: auto; min-width: 130px; padding: 6px 10px; }
+.mini-input { width: 92px; padding: 5px 7px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface-2); color: var(--ink); font-size: 11px; font-variant-numeric: tabular-nums; }
+.mini-input:focus { outline: 2px solid var(--blue-soft); border-color: var(--blue); }
+.legal-banner { background: linear-gradient(120deg, var(--blue-soft), transparent); }
+.bulletin-modal { background: var(--surface); border-radius: 20px; padding: 18px; max-width: 1080px; width: 96vw; max-height: 92vh; overflow-y: auto; box-shadow: 0 30px 80px rgba(0,0,0,.25); }
+.bulletin-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 10px; }
+.bulletin-col h4 { font-size: 10px; letter-spacing: .06em; text-transform: uppercase; color: var(--blue); margin: 10px 0 5px; }
+.bulletin-identity { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 10px; padding: 9px 12px; background: var(--surface-2); border-radius: 10px; font-size: 10.5px; }
+.bulletin-net { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; padding: 10px 14px; background: #15283e; color: #fff; border-radius: 10px; font-weight: 800; }
+.bulletin-net span { letter-spacing: .08em; font-size: 11px; }
+.bulletin-net strong { font-size: 18px; }
+.bulletin-flags { margin-top: 8px; font-size: 10px; color: #a15c07; }
+.bulletin-foot-note { margin-top: 12px; font-size: 9px; color: var(--ink-2); border-top: 1px solid var(--line); padding-top: 7px; }
+.total-row td { font-weight: 800; background: var(--surface-2); }
+.archive-list { display: flex; flex-direction: column; gap: 8px; }
+.archive-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; }
+.archive-row strong { display: block; font-size: 12.5px; }
+.archive-row small { color: var(--ink-2); font-size: 10.5px; }
+@media (max-width: 760px) { .bulletin-grid, .bulletin-identity { grid-template-columns: 1fr; } }
+
+/* =========================================================
+   ÉDITION PRESTIGE 2027 · Quiet Luxury & Motion System
+   Inspiré de Gestalt / Denim (arrondi + élévation), Room Service
+   (neutres chauds), Neo Deco (arches, filets dorés) et Poetcore
+   (sérif éditoriale réservée aux surfaces de marque).
+   ========================================================= */
+:root {
+  --canvas: #f5f3ef;
+  --surface: #ffffff;
+  --surface-2: #faf9f6;
+  --surface-3: #f1eee8;
+  --ink: #211922;
+  --ink-2: #5c5852;
+  --muted: #918b82;
+  --line: #e8e3da;
+  --line-strong: #d6cfc3;
+  --blue: #2961e8;
+  --blue-deep: #1b46b8;
+  --blue-soft: #e9effe;
+  --gold: #b8995e;
+  --gold-soft: #f7f1e4;
+  --m-micro: 85ms;
+  --m-small: 220ms;
+  --m-medium: 400ms;
+  --ease-out: cubic-bezier(.22, 1, .36, 1);
+  --shadow: 0 2px 8px rgba(33, 25, 34, .035), 0 1px 2px rgba(33, 25, 34, .02);
+  --shadow-lg: 0 18px 48px rgba(33, 25, 34, .09);
+  --radius: 18px;
+  --radius-lg: 26px;
+}
+[data-theme="dark"] {
+  --canvas: #121116;
+  --surface: #1b1a20;
+  --surface-2: #232128;
+  --surface-3: #2b2831;
+  --ink: #f5f2ec;
+  --ink-2: #cbc5bc;
+  --muted: #938d84;
+  --line: #35313a;
+  --line-strong: #47414d;
+  --blue: #6f95ff;
+  --blue-soft: rgba(111, 149, 255, .16);
+  --gold: #d5bc88;
+  --gold-soft: rgba(213, 188, 136, .14);
+  --shadow: 0 2px 10px rgba(0, 0, 0, .25);
+  --shadow-lg: 0 20px 54px rgba(0, 0, 0, .42);
+}
+
+/* Motion : élévation douce, transform uniquement, 85/220/400ms */
+.App .btn, .login-submit, .chip-btn, .icon-btn, .nav-item, .nav-pill button,
+.mobile-bottom-nav button, .sidebar, .card, .Card, .view-stack > * {
+  transition: transform var(--m-small) var(--ease-out), box-shadow var(--m-small) var(--ease-out),
+    background var(--m-micro) var(--ease-out), border-color var(--m-micro) var(--ease-out), color var(--m-micro) var(--ease-out);
+}
+.btn, .login-submit, .nav-pill button, .chip-btn { border-radius: 999px; }
+.btn:hover { transform: translateY(-1px); }
+.btn:active, .login-submit:active, .chip-btn:active { transform: scale(.97); }
+.view-stack > * { animation: riseIn var(--m-medium) var(--ease-out) both; }
+.view-stack > :nth-child(2) { animation-delay: 45ms; }
+.view-stack > :nth-child(3) { animation-delay: 90ms; }
+.view-stack > :nth-child(4) { animation-delay: 135ms; }
+@keyframes riseIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
+
+/* Signature sonore */
+.sound-toggle, .icon-btn.sound-toggle { display: inline-flex; align-items: center; justify-content: center; }
+.sound-toggle.on { color: var(--blue); background: var(--blue-soft); }
+
+/* Login · Édition Prestige (split éditorial / verre élevé) */
+.login-atelier { min-height: 100vh; display: grid; grid-template-columns: 1.05fr .95fr; background: var(--canvas); }
+.login-editorial { position: relative; overflow: hidden; background: radial-gradient(120% 90% at 20% 10%, #26344e 0%, #15283e 48%, #0e1520 100%); color: #f7f4ee; padding: 40px 52px; display: flex; }
+.login-deco-arch { position: absolute; width: 520px; height: 520px; border: 1px solid rgba(232, 217, 184, .18); border-radius: 260px 260px 0 0; bottom: -180px; right: -120px; pointer-events: none; box-shadow: 0 0 0 38px rgba(232, 217, 184, .035), 0 0 0 76px rgba(232, 217, 184, .02); }
+.login-deco-grid { position: absolute; inset: 0; opacity: .28; background-image: linear-gradient(rgba(232,217,184,.06) 1px, transparent 1px), linear-gradient(90deg, rgba(232,217,184,.06) 1px, transparent 1px); background-size: 56px 56px; mask-image: radial-gradient(circle at 30% 40%, #000, transparent 78%); pointer-events: none; }
+.login-editorial-inner { position: relative; z-index: 1; display: flex; flex-direction: column; width: 100%; }
+.login-top-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.login-brand-lockup { display: flex; align-items: center; gap: 12px; }
+.login-emblem { width: 46px; height: 46px; border-radius: 14px; background: #fff; padding: 5px; object-fit: contain; }
+.login-eyebrow { display: block; font-size: 12px; font-weight: 800; letter-spacing: .16em; }
+.login-brand-lockup small { display: block; font-size: 10px; opacity: .68; margin-top: 3px; }
+.login-editorial .sound-toggle { color: #e8d9b8; border: 1px solid rgba(232,217,184,.28); border-radius: 999px; width: 36px; height: 36px; }
+.login-editorial .sound-toggle.on { color: #c6f432; background: rgba(198,244,50,.12); }
+.login-hero { margin: auto 0; padding: 40px 0; max-width: 540px; }
+.brand-mark-svg .bm-ring { transform-origin: 60px 60px; animation: bmSpin 38s linear infinite; }
+.brand-mark-svg .bm-arch { stroke-dasharray: 220; stroke-dashoffset: 220; animation: bmDraw 1.2s var(--ease-out) .15s forwards; }
+@keyframes bmSpin { to { transform: rotate(360deg); } }
+@keyframes bmDraw { to { stroke-dashoffset: 0; } }
+.login-hero .brand-mark-svg { display: block; margin-bottom: 22px; }
+.login-kicker { display: inline-flex; align-items: center; gap: 7px; font-size: 10.5px; font-weight: 800; letter-spacing: .18em; color: #e8d9b8; text-transform: uppercase; }
+.login-hero h1 { font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 600; font-size: clamp(42px, 5vw, 66px); line-height: 1.02; letter-spacing: -.02em; margin: 16px 0 18px; }
+.login-hero h1 em { font-style: italic; color: #e8d9b8; }
+.login-hero p { font-size: 13.5px; line-height: 1.7; color: rgba(247,244,238,.72); max-width: 420px; }
+.login-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; border-top: 1px solid rgba(232,217,184,.2); padding-top: 20px; }
+.login-stats strong { display: block; font-family: 'Space Grotesk', sans-serif; font-size: 22px; letter-spacing: -.03em; color: #e8d9b8; }
+.login-stats span { font-size: 10px; opacity: .68; letter-spacing: .04em; }
+.login-editorial-foot { margin-top: 22px; font-size: 10px; opacity: .55; letter-spacing: .04em; }
+.login-panel { display: flex; align-items: center; justify-content: center; padding: 36px; }
+.login-card-glass { width: 100%; max-width: 440px; background: color-mix(in srgb, var(--surface) 82%, transparent); backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: 38px 36px; box-shadow: var(--shadow-lg); animation: riseIn var(--m-medium) var(--ease-out) both; }
+.login-badge { display: inline-flex; align-items: center; gap: 6px; font-size: 10.5px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--blue); background: var(--blue-soft); border-radius: 999px; padding: 6px 12px; }
+.login-card-head h2 { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 38px; font-weight: 600; letter-spacing: -.02em; margin: 18px 0 6px; }
+.login-card-head p { font-size: 12.5px; line-height: 1.65; color: var(--ink-2); margin: 0 0 24px; }
+.login-input { border-radius: 14px; border: 1px solid var(--line-strong); background: var(--surface); padding: 0 10px; height: 48px; transition: border-color var(--m-micro), box-shadow var(--m-micro); }
+.login-input:focus-within { border-color: var(--blue); box-shadow: 0 0 0 4px var(--blue-soft); }
+.login-input input { border: 0; background: transparent; letter-spacing: .14em; font-family: 'Space Grotesk', monospace; font-weight: 700; }
+.login-submit { position: relative; overflow: hidden; width: 100%; height: 50px; border-radius: 999px; border: 0; background: linear-gradient(110deg, var(--blue-deep), var(--blue)); color: #fff; font-weight: 800; font-size: 13px; display: flex; align-items: center; justify-content: center; gap: 10px; cursor: pointer; box-shadow: 0 10px 24px rgba(41, 97, 232, .24); }
+.login-submit::after { content: ''; position: absolute; inset: 0; background: linear-gradient(110deg, transparent 20%, rgba(255,255,255,.22) 48%, transparent 76%); transform: translateX(-120%); transition: transform .65s var(--ease-out); }
+.login-submit:hover::after { transform: translateX(120%); }
+.login-submit:disabled { opacity: .6; cursor: wait; }
+.login-error { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 12px; background: var(--rose-soft); color: #b42318; font-size: 11.5px; }
+.login-foot { display: flex; align-items: flex-start; gap: 8px; margin-top: 22px; padding-top: 16px; border-top: 1px solid var(--line); font-size: 11px; color: var(--ink-2); line-height: 1.5; }
+.login-subtle { display: flex; align-items: center; gap: 6px; margin-top: 10px; font-size: 10px; color: var(--muted); }
+@media (max-width: 920px) {
+  .login-atelier { grid-template-columns: 1fr; }
+  .login-editorial { padding: 24px 22px; min-height: auto; }
+  .login-hero { padding: 26px 0 18px; }
+  .login-hero h1 { font-size: 38px; }
+  .login-hero .brand-mark-svg { display: none; }
+  .login-stats { padding-top: 14px; }
+  .login-panel { padding: 18px 14px 34px; }
+  .login-card-glass { padding: 26px 20px; }
+}
+.login-editorial .sound-toggle { background: rgba(232, 217, 184, .08); color: #e8d9b8; border-color: rgba(232, 217, 184, .32); }
+.login-editorial .sound-toggle:hover { background: rgba(232, 217, 184, .16); }
+.nav-pill { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+.nav-pill::-webkit-scrollbar { display: none; }
+.nav-pill button { white-space: nowrap; }

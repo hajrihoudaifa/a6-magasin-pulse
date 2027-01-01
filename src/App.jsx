@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react'
 import {
   LayoutDashboard, Users, CalendarRange, Radio, Radar, Sparkles, SlidersHorizontal,
   Database, Command, Search, Sun, Moon, X, CornerDownLeft, Menu, Bell, Download,
-  PenLine, Printer, KeyRound, LogOut, ShieldCheck, Plus, CalendarCheck2
+  PenLine, Printer, KeyRound, LogOut, ShieldCheck, Plus, CalendarCheck2, Wallet
 } from 'lucide-react'
 import { SEED } from './data/seed'
 import { computeDataset } from './lib/engine'
@@ -18,13 +18,17 @@ import { AnomaliesView, IntelligenceView, SimulatorView } from './views/Intellig
 import DataCenter from './views/DataCenter'
 import Saisie from './views/Saisie'
 import Pointage from './views/Pointage'
+import Paie from './views/Paie'
 import Fiches from './views/Fiches'
 import AccessAdmin from './views/AccessAdmin'
+import SoundToggle from './components/SoundToggle'
+import { play } from './lib/sound'
 
 const DELTA_KEY = 'a6pulse-delta-v4'
 const EMPTY_DELTA = {
   livePunches: [], notes: {}, resolvedAnomalies: [], excludedRowUids: [],
   addedRoster: [], importedOvertime: [], importedAttendance: [], archives: [], pointage: [],
+  paieProfiles: {}, bulletins: [],
   settings: { rate: 45, lang: 'fr', theme: 'light', cycle: '2026-12', aidSecondDay: false, holidayOverrides: {}, customHolidays: [] }
 }
 
@@ -46,7 +50,8 @@ function applyUrlOverrides(delta) {
 const NAV = [
   ['overview', 'Tableau de bord', LayoutDashboard],
   ['saisie', 'Saisie assistée', PenLine],
-  ['pointage', 'Pointage & Paie', CalendarCheck2],
+  ['pointage', 'Pointage', CalendarCheck2],
+  ['paie', 'Buan ttaj · Paie', Wallet],
   ['fiches', 'Fiches & Archives', Printer],
   ['team', 'Effectif', Users],
   ['cycles', 'Cycles de paie', CalendarRange],
@@ -151,8 +156,12 @@ export default function App() {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); setPalette(v => !v) }
       if (e.key === 'Escape') { setPalette(false); setSelected(null); setMenuOpen(false) }
     }
+    const clickCue = e => {
+      if (e.target.closest('.btn, .nav-item, .chip-btn, .icon-btn, .nav-pill button, .mobile-bottom-nav button')) play('tap')
+    }
     window.addEventListener('keydown', key)
-    return () => { clearInterval(timer); window.removeEventListener('keydown', key) }
+    document.addEventListener('click', clickCue)
+    return () => { clearInterval(timer); window.removeEventListener('keydown', key); document.removeEventListener('click', clickCue) }
   }, [])
 
   useEffect(() => {
@@ -217,6 +226,8 @@ export default function App() {
   const onSaveAttendance = rows => setDelta(d => ({ ...d, importedAttendance: [...d.importedAttendance, ...rows] }))
   const setArchives = fn => setDelta(d => ({ ...d, archives: typeof fn === 'function' ? fn(d.archives) : fn }))
   const setPointage = fn => setDelta(d => ({ ...d, pointage: typeof fn === 'function' ? fn(d.pointage || []) : fn }))
+  const setPaieProfiles = fn => setDelta(d => ({ ...d, paieProfiles: typeof fn === 'function' ? fn(d.paieProfiles || {}) : fn }))
+  const setBulletins = fn => setDelta(d => ({ ...d, bulletins: typeof fn === 'function' ? fn(d.bulletins || []) : fn }))
   const resetAll = () => {
     if (window.confirm('Effacer toutes les modifications locales ?')) setDelta(EMPTY_DELTA)
   }
@@ -245,7 +256,7 @@ export default function App() {
     'Radar d’anomalies'
   ]
 
-  if (!session) return <Login onAuthenticated={s => { setSession(s); setView('overview') }} />
+  if (!session) return <Login onAuthenticated={s => { play('success'); setSession(s); setView('overview') }} />
 
   const props = { ds, lang: L, state, settings: delta.settings, setSettings, go, setSelected, now, session }
 
@@ -292,6 +303,7 @@ export default function App() {
             <select className="select cycle-select" value={cycleKey} onChange={e => setSettings({ cycle: e.target.value })} title="Choisir le cycle">
               {ds.cycles.map(c => <option key={c.key} value={c.key}>{c.key} · {c.label}</option>)}
             </select>
+            <SoundToggle />
             <button className="icon-btn" onClick={() => setSettings({ theme: delta.settings.theme === 'dark' ? 'light' : 'dark' })} title="Thème">
               {delta.settings.theme === 'dark' ? <Sun size={17} /> : <Moon size={17} />}
             </button>
@@ -312,6 +324,7 @@ export default function App() {
           {view === 'overview' && <Overview {...props} />}
           {view === 'saisie' && <Saisie {...props} onSaveOvertime={onSaveOvertime} onDeleteOvertime={onDeleteOvertime} onSaveAttendance={onSaveAttendance} />}
           {view === 'pointage' && <Pointage {...props} setPointage={setPointage} />}
+          {view === 'paie' && <Paie {...props} setPaieProfiles={setPaieProfiles} bulletins={delta.bulletins} setBulletins={setBulletins} cycleKey={cycleKey} />}
           {view === 'fiches' && <Fiches {...props} archives={delta.archives} setArchives={setArchives} />}
           {view === 'team' && <Team {...props} notes={delta.notes} setNotes={setNotes} />}
           {view === 'cycles' && <Cycles {...props} cycleKey={cycleKey} />}
